@@ -1,6 +1,6 @@
 # G1 — Première extraction de Blobora Git Core
 
-**Statut :** implémentation initiale proposée dans la PR G1 ; validation utilisateur et tests contractuels complets à venir.
+**Statut :** PR G1 fusionnée dans `main`. L'API interne est couverte par la première suite de régression introduite en G2 ; les vérifications manuelles sur macOS/Bash 3.2 restent à effectuer sur l'installation locale.
 
 ## 1. Fichiers et responsabilités
 
@@ -26,7 +26,7 @@ Chaque opération initialise les champs globaux suivants :
 - `GIT_CORE_ACTION` : résultat métier synthétique, par exemple `cloned`, `already_present`, `fast_forwarded`.
 - `GIT_CORE_BRANCH`, `GIT_CORE_HEAD`, `GIT_CORE_UPSTREAM`, `GIT_CORE_WORKTREE`, `GIT_CORE_AHEAD`, `GIT_CORE_BEHIND` : champs d'inspection.
 
-Les fonctions ne font aucun affichage et ne dépendent pas de `print_ok`, `print_warn`, `log_message` ou des couleurs.
+Les fonctions ne font aucun affichage applicatif et ne dépendent pas de `print_ok`, `print_warn`, `log_message` ou des couleurs. Les commandes Git sous-jacentes peuvent toutefois produire leurs propres sorties : leur normalisation complète sera traitée dans une étape dédiée.
 
 ## 3. Frontière de confiance
 
@@ -40,18 +40,13 @@ Avant toute intégration Portal, il faudra définir et tester explicitement :
 - les racines autorisées et la protection contre les liens symboliques ;
 - les délais maximaux, limites de sortie, permissions, audit et verrouillage des opérations concurrentes.
 
-## 4. Vérifications de non-régression à réaliser
+## 4. Vérifications
 
+La suite `tests/test_git_core.sh` couvre les scénarios automatisables de clone, inspection, amont, fetch, fast-forward, dépôt sale et divergence. Elle s'exécute avec des dépôts temporaires locaux et ne nécessite aucun accès réseau.
+
+Les vérifications manuelles de l'interface restent distinctes :
 - [ ] Lancer Local Manager sous Bash 3.2 sur macOS.
 - [ ] Vérifier que les menus et le rendu A0.1 sont inchangés.
-- [ ] Cloner un dépôt absent.
-- [ ] Confirmer qu'un dépôt déjà présent est ignoré sans modification.
-- [ ] Confirmer qu'un dossier non Git existant n'est jamais écrasé.
-- [ ] Inspecter un dépôt propre avec branche amont.
-- [ ] Inspecter un dépôt sale et vérifier que les changements sont préservés.
-- [ ] Vérifier un dépôt sans branche amont.
-- [ ] Mettre à jour un dépôt en avance rapide.
-- [ ] Confirmer qu'une divergence non fast-forward ne déclenche aucun merge automatique.
 - [ ] Confirmer que les journaux et messages restent lisibles.
 
 ## 5. Limites de G1
