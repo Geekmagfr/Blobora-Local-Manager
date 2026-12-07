@@ -29,18 +29,6 @@ bash ./blobora.sh
 
 Par défaut, le workspace est automatiquement défini comme **le répertoire parent de Blobora-Local-Manager**. Les autres dépôts seront donc clonés à côté du gestionnaire, sur le même volume.
 
-Exemple :
-
-```text
-Dev/
-└── Blobora-project/
-    ├── Blobora-Local-Manager/
-    ├── Blobora-Project-Template/
-    ├── Blobora-Automotive/
-    ├── Blobora-Portal/
-    └── Blobora-Slot-Racing/
-```
-
 Cette détection fonctionne également lorsque le dossier parent se trouve sur un disque externe ou contient des espaces dans son nom. Aucun chemin absolu propre à une machine n'est codé en dur.
 
 Pour choisir ponctuellement un autre workspace, la variable `BLOBORA_WORKSPACE` reste disponible :
@@ -48,6 +36,18 @@ Pour choisir ponctuellement un autre workspace, la variable `BLOBORA_WORKSPACE` 
 ```bash
 BLOBORA_WORKSPACE="/Volumes/MonDisque/AutreDossier" bash ./blobora.sh
 ```
+
+## Interface du terminal
+
+L'interface utilise des couleurs ANSI et des symboles Unicode, sans dépendance supplémentaire. Les couleurs sont automatiquement désactivées lorsque la sortie n'est pas un terminal, lorsque `NO_COLOR` est défini ou lorsque `TERM=dumb`.
+
+Si les symboles ne sont pas correctement rendus dans le terminal, le mode ASCII peut être forcé :
+
+```bash
+BLOBORA_ASCII=1 bash ./blobora.sh
+```
+
+Les couleurs peuvent être désactivées en lançant le programme avec `NO_COLOR=1`.
 
 ## Menu A0
 
@@ -76,7 +76,7 @@ Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Lo
 ## Architecture
 
 - `blobora.sh` : point d'entrée et menus.
-- `lib/ui.sh` : affichage et interactions.
+- `lib/ui.sh` : identité visuelle, couleurs, icônes et composants d'affichage.
 - `lib/repositories.sh` : clonage, vérification et mise à jour Git.
 - `config/repositories.conf` : catalogue des dépôts gérés.
 - `docs/A0-SCOPE.md` : périmètre et critères d'acceptation.
@@ -84,6 +84,7 @@ Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Lo
 ## Feuille de route
 
 - **A0 — Socle :** menus et gestion des dépôts Git.
+- **A0.1 — Interface terminal :** identité visuelle, couleurs, icônes et affichage dégradé.
 - **A1 — Diagnostic :** inventaire du système et des outils installés.
 - **A2 — Installation assistée :** commandes et liens officiels d'installation.
 - **A3 — Dépendances projets :** déclarations propres à chaque dépôt.
