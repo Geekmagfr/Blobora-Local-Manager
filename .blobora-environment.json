@@ -32,7 +32,7 @@
       "purpose": "Analyser les manifestes JSON des projets. Le gestionnaire reste utilisable sans cet analyseur.",
       "scopes": ["development", "test"],
       "required": false,
-      "version": {"scheme": "numeric", "minimum": "3.8"},
+      "version": {"scheme": "numeric", "minimum": "3.11"},
       "platforms": ["macos", "linux"],
       "detection": {"type": "executable", "command": "python3", "version_probe": "python.version"}
     }
