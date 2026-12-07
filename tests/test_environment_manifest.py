@@ -38,9 +38,13 @@ class EnvironmentManifestTests(unittest.TestCase):
     def test_unknown_probe_never_executes_manifest_value(self):
         self.assertIsNone(MODULE.probe_version("touch /tmp/pwned"))
 
+    def test_probe_must_match_registered_executable(self):
+        self.assertIsNone(MODULE.probe_version("git.version", "node"))
+
     def test_numeric_version_constraints(self):
         constraint = {"scheme": "numeric", "minimum": "2.30"}
         self.assertTrue(MODULE.version_satisfies("2.43.1", constraint))
+        self.assertTrue(MODULE.version_satisfies("2.30.0", constraint))
         self.assertFalse(MODULE.version_satisfies("2.29.9", constraint))
 
     def test_project_file_symlink_escape_is_rejected(self):
