@@ -84,6 +84,10 @@ python3 -m unittest discover -s tests -p 'test_environment_manifest.py'
 
 Voir [la documentation G3](docs/G3-ENVIRONMENT-DIAGNOSTICS.md) pour le périmètre et les limites.
 
+## Instances locales Blobora Portal
+
+La gestion des instances Portal locales est spécifiée dans [CONTAINER-03](docs/CONTAINER-03-LOCAL-INSTANCES.md). Cette architecture prévoit un contrat CLI JSON versionné entre Local Manager et les providers du dépôt Portal, des données isolées par instance, ainsi que des sauvegardes/restaurations cohérentes. Le découpage distingue le contrat, le cycle de vie, les sauvegardes et la validation croisée ; la spécification ne signifie pas que ces commandes sont déjà implémentées.
+
 ## Architecture
 
 - \`blobora.sh\` : point d'entrée et menus.
