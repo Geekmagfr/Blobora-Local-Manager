@@ -5,7 +5,16 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$SCRIPT_DIR"
-WORKSPACE_DIR="${BLOBORA_WORKSPACE:-$HOME/Developer/Blobora}"
+
+# Par défaut, les dépôts sont placés dans le répertoire parent du gestionnaire.
+# Cela permet de travailler directement depuis un disque externe sans chemin fixe.
+# BLOBORA_WORKSPACE reste disponible pour imposer un emplacement différent.
+if [ -n "${BLOBORA_WORKSPACE:-}" ]; then
+    WORKSPACE_DIR="$BLOBORA_WORKSPACE"
+else
+    WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+fi
+
 CONFIG_FILE="$PROJECT_ROOT/config/repositories.conf"
 LOG_DIR="$PROJECT_ROOT/logs"
 
