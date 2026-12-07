@@ -48,6 +48,26 @@ environment_diagnostics() {
             print_warn "Dépôt ignoré : le répertoire est un lien symbolique."
             continue
         fi
+        if [ -r "$target" ] && [ -x "$target" ]; then
+            if [ -w "$target" ]; then
+                print_ok "Droits du dépôt : lecture et écriture disponibles."
+            else
+                print_warn "Droits du dépôt : lecture disponible, écriture absente."
+            fi
+        else
+            print_warn "Droits du dépôt insuffisants pour le parcourir."
+        fi
+        if git_core_is_repository "$target"; then
+            git_core_inspect "$target"
+            printf '  Git : branche %s | HEAD %s | worktree %s\n' "$GIT_CORE_BRANCH" "$GIT_CORE_HEAD" "$GIT_CORE_WORKTREE"
+            if [ -n "$GIT_CORE_UPSTREAM" ]; then
+                printf '  Suivi : %s | avance %s | retard %s\n' "$GIT_CORE_UPSTREAM" "${GIT_CORE_AHEAD:-?}" "${GIT_CORE_BEHIND:-?}"
+            else
+                print_warn "Aucune branche amont configurée."
+            fi
+        else
+            print_warn "État Git indisponible : dépôt absent ou invalide."
+        fi
         if [ -z "$python_command" ]; then
             print_warn "Analyse ignorée (Python 3 indisponible)."
             continue
