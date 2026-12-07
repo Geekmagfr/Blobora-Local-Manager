@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blobora.example/schemas/git-core/response-v1.schema.json",
+  "title": "Blobora Git Core response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "request_id",
+    "operation",
+    "status",
+    "result",
+    "error",
+    "duration_ms"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "repository_id": {
+      "type": ["string", "null"],
+      "maxLength": 80
+    },
+    "status": {
+      "enum": ["success", "warning", "error", "skipped"]
+    },
+    "result": {
+      "type": ["object", "array", "null"]
+    },
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message", "retryable"],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]+$",
+              "maxLength": 64
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "details": {
+              "type": ["object", "array", "string", "number", "boolean", "null"]
+            }
+          }
+        }
+      ]
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

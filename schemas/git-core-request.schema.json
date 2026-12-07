@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blobora.example/schemas/git-core/request-v1.schema.json",
+  "title": "Blobora Git Core request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "request_id", "operation"],
+  "properties": {
+    "contract_version": {
+      "const": "1"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "operation": {
+      "enum": [
+        "repository.list",
+        "repository.inspect",
+        "repository.clone",
+        "repository.fetch",
+        "repository.compare",
+        "repository.fast_forward",
+        "branch.list",
+        "history.list",
+        "diff.summary"
+      ]
+    },
+    "repository_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "repository.inspect",
+              "repository.clone",
+              "repository.fetch",
+              "repository.compare",
+              "repository.fast_forward",
+              "branch.list",
+              "history.list",
+              "diff.summary"
+            ]
+          }
+        },
+        "required": ["operation"]
+      },
+      "then": {
+        "required": ["repository_id"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": ["history.list", "diff.summary"]
+          }
+        },
+        "required": ["operation"]
+      },
+      "then": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    }
+  ]
+}

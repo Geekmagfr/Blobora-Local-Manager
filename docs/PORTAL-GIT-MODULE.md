@@ -14,7 +14,7 @@ Le module est un outil d'administration et de maintenance, pas un explorateur ar
 
 Le module est réservé aux installations hors production.
 
-Le manifeste Portal devra déclarer le champ environnements avec la liste exhaustive des valeurs autorisées :
+Le manifeste Portal déclarera le champ `environnements` avec la liste exhaustive des valeurs autorisées :
 
 ~~~json
 {
@@ -27,11 +27,17 @@ Le manifeste Portal devra déclarer le champ environnements avec la liste exhaus
 }
 ~~~
 
-La valeur production est volontairement absente. La restriction est appliquée par le noyau Portal à partir du manifeste, avant le chargement du module : aucune route, tâche, commande, permission ou entrée de menu du module ne doit être enregistrée sur une installation non autorisée.
+La valeur production est volontairement absente. La restriction est appliquée par le noyau Portal à partir du manifeste, avant le chargement du module : aucune route, service, tâche, commande, permission, aide ou entrée de menu du module ne doit être enregistrée sur une installation non autorisée. L'installation et l'activation sont refusées ; les données existantes sont conservées et Maintenance signale un module actif devenu indisponible.
 
 Le module ne doit pas lire le nom de l'environnement pour décider lui-même s'il peut fonctionner. Il ne doit pas dupliquer cette règle dans ses contrôleurs. La déclaration du manifeste est la source de cette restriction ; la garde des effets reste un mécanisme distinct.
 
-Le champ environnements est documenté par l'ADR 0045 de Portal, dont le statut observé dans le dépôt de référence est « proposé ». La réalisation du module dépendra de l'acceptation et de la disponibilité effective de cette capacité dans la version minimale du noyau ciblée. Ne pas inventer un mécanisme de contournement si le noyau ne l'implémente pas encore.
+L'ADR 0045 documente cette règle. Le dépôt de référence de Blobora Portal contient déjà le lecteur de manifeste, le filtrage du registre et les tests unitaires correspondants ; le guide développeur indique que le champ exige le noyau `>=1.26`. Le statut éditorial de l'ADR reste « proposé » : avant de fixer la version minimale du module, vérifier la version effectivement publiée et déployée du noyau. Aucun mécanisme local au module ne doit contourner une absence de prise en charge.
+
+
+
+### Précision sur la portée de la restriction
+
+La déclaration `environnements` est une capacité générique, décidée module par module. Le module Git Portal la déclarera hors production parce qu'il peut agir sur les dépôts présents sur le serveur. Le module distinct de validation du catalogue Blobora Portal constitue un autre cas d'usage : sa propre déclaration devra également limiter son chargement aux environnements hors production. Ces deux modules restent indépendants ; l'un ne fait pas partie de l'autre.
 
 ## 3. Périmètre fonctionnel envisagé
 
