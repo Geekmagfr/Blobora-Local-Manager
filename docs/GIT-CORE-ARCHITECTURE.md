@@ -1,6 +1,6 @@
 # Architecture cible — Blobora Git Core
 
-**Statut :** orientation validée ; première extraction Bash en cours dans G1.
+**Statut :** orientation validée ; extraction Bash G1 fusionnée ; suite de régression G2 en cours.
 **Projet consommateur initial :** Blobora Local Manager.
 **Projet consommateur futur :** module Git de Blobora Portal.
 
