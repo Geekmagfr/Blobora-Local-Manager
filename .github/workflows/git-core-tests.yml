@@ -3,7 +3,7 @@ name: Git Core tests
 on:
   push:
     branches:
-      - main
+      - '**'
   pull_request:
     paths:
       - "lib/git_core.sh"
