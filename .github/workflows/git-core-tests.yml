@@ -4,22 +4,45 @@ on:
   push:
     branches:
       - '**'
-  pull_request:
     paths:
+      - "blobora.sh"
       - "lib/**"
       - "tools/**"
       - "tests/**"
-      - "blobora.sh"
+      - "schemas/**"
+      - "config/**"
       - ".blobora-environment.json"
+      - ".github/workflows/**"
       - "README.md"
-      - "docs/G3-ENVIRONMENT-DIAGNOSTICS.md"
-      - ".github/workflows/git-core-tests.yml"
+      - "docs/**"
+      - ".gitignore"
+  pull_request:
+    paths:
+      - "blobora.sh"
+      - "lib/**"
+      - "tools/**"
+      - "tests/**"
+      - "schemas/**"
+      - "config/**"
+      - ".blobora-environment.json"
+      - ".github/workflows/**"
+      - "README.md"
+      - "docs/**"
+      - ".gitignore"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-manager-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   git-core-tests:
     name: Git Core / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -34,13 +57,14 @@ jobs:
           bash --version
           git --version
       - name: Check Bash syntax
-        run: bash -n blobora.sh lib/ui.sh lib/git_core.sh lib/repositories.sh lib/environment.sh
+        run: bash -n blobora.sh lib/*.sh tests/*.sh
       - name: Run Git Core regression suite
         run: bash ./tests/test_git_core.sh
 
   environment-manifest-tests:
     name: Manifest tests / Python ${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +82,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Validate declarative JSON files
+        run: |
+          python -m json.tool .blobora-environment.json > /dev/null
+          python -m json.tool schemas/git-core-request.schema.json > /dev/null
+          python -m json.tool schemas/git-core-response.schema.json > /dev/null
+      - name: Compile Python sources
+        run: python -m py_compile tools/environment_manifest.py tests/test_environment_manifest.py
       - name: Run manifest tests
         run: python -m unittest discover -s tests -p 'test_environment_manifest.py' -v
-      - name: Validate Local Manager manifest JSON
-        run: python -m json.tool .blobora-environment.json
