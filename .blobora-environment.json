@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "project": "Blobora Local Manager",
+  "description": "Gestionnaire local Bash et analyseur facultatif des manifestes d'environnement.",
+  "requirements": [
+    {
+      "id": "bash",
+      "name": "Bash",
+      "category": "runtime",
+      "purpose": "Exécuter l'interface et les scripts du gestionnaire.",
+      "scopes": ["development", "runtime", "test"],
+      "required": true,
+      "version": {"scheme": "numeric", "minimum": "3.2"},
+      "platforms": ["macos", "linux"],
+      "detection": {"type": "manual"}
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "cli",
+      "purpose": "Cloner, inspecter et synchroniser les dépôts.",
+      "scopes": ["development", "runtime", "test"],
+      "required": true,
+      "version": {"scheme": "numeric", "minimum": "2.30"},
+      "platforms": ["macos", "linux"],
+      "detection": {"type": "executable", "command": "git", "version_probe": "git.version"}
+    },
+    {
+      "id": "python",
+      "name": "Python 3",
+      "category": "runtime",
+      "purpose": "Analyser les manifestes JSON des projets. Le gestionnaire reste utilisable sans cet analyseur.",
+      "scopes": ["development", "test"],
+      "required": false,
+      "version": {"scheme": "numeric", "minimum": "3.8"},
+      "platforms": ["macos", "linux"],
+      "detection": {"type": "executable", "command": "python3", "version_probe": "python.version"}
+    }
+  ]
+}
