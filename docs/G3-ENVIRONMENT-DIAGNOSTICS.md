@@ -11,7 +11,7 @@ G3 ajoute un premier inventaire local des prérequis déclarés dans les dépôt
 - \`.blobora-environment.json\` décrit les prérequis propres à Local Manager.
 - \`tests/test_environment_manifest.py\` couvre la validation, les contraintes de version et la protection des chemins.
 
-Bash 3.2 ne disposant pas d'un parseur JSON natif, Python 3.8+ est un outil facultatif pour cette fonction. Son absence désactive uniquement l'analyse des manifestes ; les fonctions Git et les menus existants restent utilisables. Aucune dépendance Python externe n'est requise.
+Bash 3.2 ne disposant pas d'un parseur JSON natif, Python 3.11+ est un outil facultatif pour cette fonction. Son absence désactive uniquement l'analyse des manifestes ; les fonctions Git et les menus existants restent utilisables. Aucune dépendance Python externe n'est requise.
 
 ## Contrôles effectués
 
@@ -41,7 +41,7 @@ Les contrôles de schéma sont une validation structurelle ciblée du contrat v1
 python3 -m unittest discover -s tests -p 'test_environment_manifest.py'
 \`\`\`
 
-Les tests n'installent rien et utilisent uniquement des répertoires temporaires. La compatibilité avec Python 3.8+ est visée ; l'exécution effective doit être vérifiée par CI.
+Les tests n'installent rien et utilisent uniquement des répertoires temporaires. La version minimale retenue est Python 3.11, version maintenue au moment de cette étape ; l'exécution effective est vérifiée par CI.
 
 ## Limites
 
