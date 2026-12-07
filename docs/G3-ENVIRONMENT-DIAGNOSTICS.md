@@ -19,6 +19,8 @@ Bash 3.2 ne disposant pas d'un parseur JSON natif, Python 3.8+ est un outil facu
 - Présence des exécutables via une recherche dans le PATH.
 - Vérification de version uniquement via un registre fermé de sondes : \`git.version\`, \`python.version\`, \`mkdocs.version\`, \`node.version\`.
 - Comparaison des contraintes \`numeric\`, \`semver\` et \`opaque\` (égalité exacte).
+- État Git local : branche, HEAD, propreté du worktree et branche amont, sans fetch réseau.
+- Droits de lecture, parcours et écriture sur le workspace et les dépôts accessibles.
 - Existence des fichiers projet après résolution et contrôle de confinement dans la racine du dépôt.
 - Détection manuelle pour les services, matériels et composants non sondables automatiquement.
 
