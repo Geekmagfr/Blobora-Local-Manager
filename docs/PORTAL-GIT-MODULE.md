@@ -33,6 +33,12 @@ Le module ne doit pas lire le nom de l'environnement pour décider lui-même s'i
 
 L'ADR 0045 documente cette règle. Le dépôt de référence de Blobora Portal contient déjà le lecteur de manifeste, le filtrage du registre et les tests unitaires correspondants ; le guide développeur indique que le champ exige le noyau `>=1.26`. Le statut éditorial de l'ADR reste « proposé » : avant de fixer la version minimale du module, vérifier la version effectivement publiée et déployée du noyau. Aucun mécanisme local au module ne doit contourner une absence de prise en charge.
 
+
+
+### Précision sur la portée de la restriction
+
+La déclaration `environnements` est une capacité générique, décidée module par module. Le module Git Portal la déclarera hors production parce qu'il peut agir sur les dépôts présents sur le serveur. Le module distinct de validation du catalogue Blobora Portal constitue un autre cas d'usage : sa propre déclaration devra également limiter son chargement aux environnements hors production. Ces deux modules restent indépendants ; l'un ne fait pas partie de l'autre.
+
 ## 3. Périmètre fonctionnel envisagé
 
 ### Première version
