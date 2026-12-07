@@ -7,7 +7,9 @@ Fournir un point d'entrée Bash simple et sûr pour gérer les dépôts Git de l
 ## Inclus dans A0
 
 - Menu principal et sous-menu Outils.
-- Workspace configurable par variable d'environnement.
+- Workspace par défaut détecté comme le répertoire parent de Blobora-Local-Manager.
+- Surcharge facultative du workspace par la variable d'environnement `BLOBORA_WORKSPACE`.
+- Compatibilité avec les chemins contenant des espaces et les volumes externes.
 - Catalogue de dépôts centralisé.
 - Clonage des dépôts absents.
 - Vérification de la présence, de la branche, de l'état local et de la branche amont.
@@ -32,14 +34,15 @@ Ces fonctions seront traitées dans A1 à A4.
 4. Utiliser exclusivement une mise à jour en avance rapide (`--ff-only`).
 5. Ne jamais exécuter de reset forcé ou de nettoyage destructif.
 6. Signaler les dépôts absents, les branches amont manquantes et les divergences.
+7. Ne pas imposer de chemin absolu dépendant de la machine ou du volume de stockage.
 
 ## Critères d'acceptation
 
 - Le script démarre avec Bash 3.2+ et Git.
-- Le workspace par défaut est `~/Developer/Blobora`.
-- `BLOBORA_WORKSPACE` permet de choisir un autre workspace.
+- Le workspace par défaut est le répertoire parent de Blobora-Local-Manager.
+- Le fonctionnement est compatible avec un dépôt situé sur un disque externe et avec des chemins contenant des espaces.
+- `BLOBORA_WORKSPACE` permet de choisir explicitement un autre workspace.
 - Les quatre dépôts déclarés peuvent être clonés sans recloner ceux déjà présents.
 - La vérification distingue dépôts absents, dépôts présents et modifications locales.
 - La mise à jour ne modifie pas un dépôt sale et ne crée pas de commit de merge.
 - Le menu Outils indique clairement les fonctions réservées aux étapes futures.
-- Les chemins contenant des espaces sont pris en charge.
