@@ -98,6 +98,7 @@ Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour p
 
 - [Contrat fonctionnel v1 et schémas JSON](docs/GIT-CORE-CONTRACT.md) (`schemas/git-core-*.schema.json`)
 - [Architecture de Blobora Git Core](docs/GIT-CORE-ARCHITECTURE.md)
+- [Première extraction G1 et API interne](docs/G1-EXTRACTION.md)
 - [Conception du futur module Git Portal](docs/PORTAL-GIT-MODULE.md)
 - [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
 
