@@ -1,6 +1,6 @@
 # Architecture cible — Blobora Git Core
 
-**Statut :** conception validée comme orientation ; aucune extraction de code engagée.
+**Statut :** orientation validée ; première extraction Bash en cours dans G1.
 **Projet consommateur initial :** Blobora Local Manager.
 **Projet consommateur futur :** module Git de Blobora Portal.
 
@@ -12,7 +12,7 @@ Le besoin futur Portal est une contrainte dès la conception : les règles méti
 
 ## 2. Séparation des responsabilités
 
-- **Blobora Git Core (contrat fonctionnel)** : définit les opérations, leurs paramètres, les résultats normalisés, les erreurs et les invariants de sécurité.
+- **Blobora Git Core (contrat fonctionnel)** : définit les opérations, leurs paramètres, les résultats normalisés, les erreurs et les invariants de sécurité. La première implémentation locale expose une API Bash interne ; le JSON reste le format d'échange de référence à mettre en œuvre et tester avant l'adaptateur Portal.
 - **Adaptateur Local Manager** : interface Bash actuelle ; traduit les choix de l'utilisateur en opérations du contrat et présente les résultats dans le terminal.
 - **Adaptateur Portal** : futur module PHP ; expose les opérations autorisées dans l'interface Web, applique les permissions Portal et transmet les demandes au moteur local autorisé.
 - **Adaptateurs de fournisseurs distants** : intégrations éventuelles avec GitHub ou GitLab par API. Elles ne doivent pas être confondues avec l'accès Git aux dépôts présents sur le disque du serveur.
@@ -21,7 +21,7 @@ Le contrat partagé est prioritaire sur le partage immédiat du code. Bash et PH
 
 ## 3. Contrat fonctionnel
 
-Chaque opération reçoit des données explicites et renvoie un résultat structuré. Le format d'échange cible est JSON, y compris si l'interface actuelle reste interactive.
+Chaque opération reçoit des données explicites et renvoie un résultat structuré. Le contrat G0 définit JSON comme format d'échange inter-adaptateurs. L'API Bash interne de G1 constitue une couche de transition locale et ne prétend pas encore implémenter ce transport.
 
 Opérations envisagées :
 

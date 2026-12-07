@@ -19,6 +19,7 @@ CONFIG_FILE="$PROJECT_ROOT/config/repositories.conf"
 LOG_DIR="$PROJECT_ROOT/logs"
 
 . "$PROJECT_ROOT/lib/ui.sh"
+. "$PROJECT_ROOT/lib/git_core.sh"
 . "$PROJECT_ROOT/lib/repositories.sh"
 ui_init
 

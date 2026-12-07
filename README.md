@@ -77,7 +77,8 @@ Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Lo
 
 - `blobora.sh` : point d'entrée et menus.
 - `lib/ui.sh` : identité visuelle, couleurs, icônes et composants d'affichage.
-- `lib/repositories.sh` : clonage, vérification et mise à jour Git.
+- `lib/git_core.sh` : opérations Git indépendantes de l'interface et résultats normalisés internes.
+- `lib/repositories.sh` : adaptateur CLI ; parcourt le catalogue et présente les résultats de Git Core.
 - `config/repositories.conf` : catalogue des dépôts gérés.
 - `docs/A0-SCOPE.md` : périmètre et critères d'acceptation.
 
@@ -97,7 +98,8 @@ Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour p
 
 - [Contrat fonctionnel v1 et schémas JSON](docs/GIT-CORE-CONTRACT.md) (`schemas/git-core-*.schema.json`)
 - [Architecture de Blobora Git Core](docs/GIT-CORE-ARCHITECTURE.md)
+- [Première extraction G1 et API interne](docs/G1-EXTRACTION.md)
 - [Conception du futur module Git Portal](docs/PORTAL-GIT-MODULE.md)
 - [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
 
-Cette trajectoire ne modifie pas les opérations A0 existantes. Elle prépare leur découplage et leur validation contractuelle avant toute intégration Web.
+La première extraction G1 conserve les menus et le comportement utilisateur. L'API interne Bash est une étape d'adaptation ; l'échange JSON de bout en bout et les tests contractuels restent à réaliser avant toute intégration Web.
