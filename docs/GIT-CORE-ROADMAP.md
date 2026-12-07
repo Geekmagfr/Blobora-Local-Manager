@@ -14,7 +14,11 @@
 | G7 | Fournisseurs distants | API GitHub/GitLab isolées et credentials à privilèges minimaux | G5 |
 | G8 | Évaluer un moteur commun | Décider, sur preuves, si un exécutable autonome JSON vaut mieux que deux adaptateurs natifs | G2 + G5 |
 
-## Précision sur G1\n\nLa première extraction expose une API interne Bash (fonctions et champs de résultat) afin de préserver la compatibilité macOS/Bash 3.2 sans ajouter de dépendance JSON. Elle n'est pas encore le transport JSON public décrit par G0. La sérialisation/désérialisation JSON, la validation par schémas et les tests contractuels inter-adaptateurs restent dans G2/G4 avant l'intégration Portal.\n\n## Règles de progression
+## Précision sur G1
+
+La première extraction expose une API interne Bash (fonctions et champs de résultat) afin de préserver la compatibilité macOS/Bash 3.2 sans ajouter de dépendance JSON. Elle n'est pas encore le transport JSON public décrit par G0. La sérialisation/désérialisation JSON, la validation par schémas et les tests contractuels inter-adaptateurs restent dans G2/G4 avant l'intégration Portal.
+
+## Règles de progression
 
 - Une étape est terminée seulement après implémentation, tests exécutés et validation.
 - Une PR par étape ou unité cohérente, sans mélanger refonte fonctionnelle et évolution graphique.
