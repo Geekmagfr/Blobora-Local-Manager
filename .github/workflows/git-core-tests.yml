@@ -1,4 +1,4 @@
-name: Git Core tests
+name: Local Manager tests
 
 on:
   push:
@@ -6,23 +6,26 @@ on:
       - '**'
   pull_request:
     paths:
-      - "lib/git_core.sh"
+      - "lib/**"
+      - "tools/**"
       - "tests/**"
+      - "blobora.sh"
+      - ".blobora-environment.json"
+      - "README.md"
+      - "docs/G3-ENVIRONMENT-DIAGNOSTICS.md"
       - ".github/workflows/git-core-tests.yml"
   workflow_dispatch:
 
 jobs:
-  contract-tests:
-    name: Bash ${{ matrix.bash }} / ${{ matrix.os }}
+  git-core-tests:
+    name: Git Core / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            bash: system
-          - os: macos-latest
-            bash: system
+        os:
+          - ubuntu-latest
+          - macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,5 +33,32 @@ jobs:
         run: |
           bash --version
           git --version
+      - name: Check Bash syntax
+        run: bash -n blobora.sh lib/ui.sh lib/git_core.sh lib/repositories.sh lib/environment.sh
       - name: Run Git Core regression suite
         run: bash ./tests/test_git_core.sh
+
+  environment-manifest-tests:
+    name: Manifest tests / Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: '3.11'
+          - os: ubuntu-latest
+            python-version: '3.13'
+          - os: macos-latest
+            python-version: '3.11'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run manifest tests
+        run: python -m unittest discover -s tests -p 'test_environment_manifest.py' -v
+      - name: Validate Local Manager manifest JSON
+        run: python -m json.tool .blobora-environment.json

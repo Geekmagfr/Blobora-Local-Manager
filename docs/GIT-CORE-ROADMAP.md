@@ -1,14 +1,14 @@
 # Feuille de route — Blobora Git Core
 
-**Statut :** G0 (contrat) et G1 (extraction Bash) sont fusionnées dans `main`. G2 ajoute la première suite de régression contractuelle ; elle ne sera considérée comme terminée qu'après exécution et validation de la PR.
+**Statut :** G0, G1 et G2 sont fusionnées dans \`main\`. G3 ajoute le diagnostic local et la lecture sûre des manifestes d'environnement.
 
 | Étape | Objectif | Résultat attendu | Dépendances |
 |---|---|---|---|
 | G0 | Stabiliser le contrat | Contrat JSON v1, opérations, résultats, codes d'erreur, schémas et règles de sécurité documentés | A0 existant — fusionné |
 | G1 | Découpler Local Manager | Première bibliothèque Git Core sans dépendance UI ; adaptateur CLI séparé ; résultats internes alignés sémantiquement sur G0 | G0 — fusionné |
-| G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 — PR en cours |
-| G3 | Diagnostic local | Version Git, capacités, racines, permissions et état des dépôts | A1 |
-| G4 | Préparer l'adaptateur Portal | Contrat d'exécution, configuration serveur, permissions et audit définis dans Portal | G0–G2 |
+| G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 — fusionné |
+| G3 | Diagnostic local | Version Git, capacités, racines, permissions, état des dépôts et inventaire des besoins déclarés | A1 + manifeste du template |
+| G4 | Préparer l'adaptateur Portal | Contrat d'exécution, configuration serveur, permissions et audit définis dans Portal | G0–G3 |
 | G5 | Module Portal en lecture | Liste, état, diagnostic, historique et différences bornées | G4 + restriction d'environnement disponible dans Portal |
 | G6 | Écritures contrôlées | Clone, fetch et fast-forward avec confirmation, permissions et audit | G5 |
 | G7 | Fournisseurs distants | API GitHub/GitLab isolées et credentials à privilèges minimaux | G5 |
@@ -28,4 +28,4 @@ G1 expose une API interne Bash (fonctions et champs de résultat) afin de prése
 
 ## Relation avec la feuille de route A0–A4 du Local Manager
 
-Les étapes G0–G2 complètent le socle A0. G3 s'appuie sur A1 et A3. G4–G8 sont une trajectoire d'intégration distincte ; elles ne doivent pas retarder les fonctions locales prévues du Local Manager.
+Les étapes G0–G3 complètent le socle A0 et amorcent A1/A3. G4–G8 sont une trajectoire d'intégration distincte ; elles ne doivent pas retarder les fonctions locales prévues du Local Manager.

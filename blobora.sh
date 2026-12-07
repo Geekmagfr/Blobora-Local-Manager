@@ -21,6 +21,7 @@ LOG_DIR="$PROJECT_ROOT/logs"
 . "$PROJECT_ROOT/lib/ui.sh"
 . "$PROJECT_ROOT/lib/git_core.sh"
 . "$PROJECT_ROOT/lib/repositories.sh"
+. "$PROJECT_ROOT/lib/environment.sh"
 ui_init
 
 mkdir -p "$LOG_DIR" 2>/dev/null || true
@@ -45,18 +46,19 @@ tools_menu() {
     while true; do
         show_header
         print_section "OUTILS LOCAUX"
-        ui_menu_item "1" tools "Diagnostic général (prévu en A1)"
-        ui_menu_item "2" tools "Langages et runtimes (prévu en A1)"
-        ui_menu_item "3" tools "Outils de développement (prévu en A1)"
-        ui_menu_item "4" tools "Outils de traitement local (prévu en A1)"
-        ui_menu_item "5" tools "Dépendances spécifiques aux projets (prévu en A3)"
+        ui_menu_item "1" tools "Diagnostic système et manifestes projets"
+        ui_menu_item "2" tools "Langages et runtimes (à compléter)"
+        ui_menu_item "3" tools "Outils de développement (à compléter)"
+        ui_menu_item "4" tools "Outils de traitement local (à compléter)"
+        ui_menu_item "5" tools "Dépendances spécifiques aux projets (incluses dans le diagnostic)"
         ui_menu_item "0" quit "Retour au menu principal"
         ui_prompt
         read -r choice
         case "$choice" in
             0) return ;;
-            1|2|3|4|5)
-                print_info "Cette fonctionnalité sera développée dans une étape ultérieure."
+            1|5) environment_diagnostics; pause_menu ;;
+            2|3|4)
+                print_info "Cette catégorie sera enrichie dans une étape ultérieure."
                 pause_menu
                 ;;
             *) print_warn "Choix invalide."; pause_menu ;;
