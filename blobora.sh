@@ -20,6 +20,7 @@ LOG_DIR="$PROJECT_ROOT/logs"
 
 . "$PROJECT_ROOT/lib/ui.sh"
 . "$PROJECT_ROOT/lib/repositories.sh"
+ui_init
 
 mkdir -p "$LOG_DIR" 2>/dev/null || true
 LOG_FILE="$LOG_DIR/local-manager-$(date '+%Y%m%d').log"
@@ -29,40 +30,35 @@ log_message() {
 }
 
 pause_menu() {
-    printf '\nAppuie sur Entrée pour continuer...'
+    printf '\n%bAppuie sur Entrée pour continuer...%b' "$UI_DIM" "$UI_RESET"
     read -r _
 }
 
 show_header() {
     clear 2>/dev/null || true
-    printf '\n'
-    printf '╔══════════════════════════════════════════════════════╗\n'
-    printf '║              BLOBORA LOCAL MANAGER                  ║\n'
-    printf '║         Gestion de l’environnement local            ║\n'
-    printf '╚══════════════════════════════════════════════════════╝\n'
-    printf '\nWorkspace : %s\n\n' "$WORKSPACE_DIR"
+    ui_header "$WORKSPACE_DIR"
 }
 
 tools_menu() {
     local choice
     while true; do
         show_header
-        printf '%s\n' '-------------------- OUTILS LOCAUX --------------------'
-        printf '  1. Diagnostic général (prévu en A1)\n'
-        printf '  2. Langages et runtimes (prévu en A1)\n'
-        printf '  3. Outils de développement (prévu en A1)\n'
-        printf '  4. Outils de traitement local (prévu en A1)\n'
-        printf '  5. Dépendances spécifiques aux projets (prévu en A3)\n'
-        printf '  0. Retour au menu principal\n\n'
-        printf 'Choix : '
+        print_section "OUTILS LOCAUX"
+        ui_menu_item "1" tools "Diagnostic général (prévu en A1)"
+        ui_menu_item "2" tools "Langages et runtimes (prévu en A1)"
+        ui_menu_item "3" tools "Outils de développement (prévu en A1)"
+        ui_menu_item "4" tools "Outils de traitement local (prévu en A1)"
+        ui_menu_item "5" tools "Dépendances spécifiques aux projets (prévu en A3)"
+        ui_menu_item "0" quit "Retour au menu principal"
+        ui_prompt
         read -r choice
         case "$choice" in
             0) return ;;
             1|2|3|4|5)
-                printf '\nCette fonctionnalité sera développée dans une étape ultérieure.\n'
+                print_info "Cette fonctionnalité sera développée dans une étape ultérieure."
                 pause_menu
                 ;;
-            *) printf '\nChoix invalide.\n'; pause_menu ;;
+            *) print_warn "Choix invalide."; pause_menu ;;
         esac
     done
 }
@@ -71,13 +67,13 @@ main_menu() {
     local choice
     while true; do
         show_header
-        printf '%s\n' '--------------------- MENU PRINCIPAL ------------------'
-        printf '  1. Cloner les dépôts\n'
-        printf '  2. Vérifier les dépôts\n'
-        printf '  3. Mettre à jour les dépôts\n'
-        printf '  4. Outils et environnement local\n'
-        printf '  0. Quitter\n\n'
-        printf 'Choix : '
+        print_section "MENU PRINCIPAL"
+        ui_menu_item "1" clone "Cloner les dépôts"
+        ui_menu_item "2" verify "Vérifier les dépôts"
+        ui_menu_item "3" update "Mettre à jour les dépôts"
+        ui_menu_item "4" tools "Outils et environnement local"
+        ui_menu_item "0" quit "Quitter"
+        ui_prompt
         read -r choice
         case "$choice" in
             1) clone_repositories; pause_menu ;;
@@ -85,19 +81,19 @@ main_menu() {
             3) update_repositories; pause_menu ;;
             4) tools_menu ;;
             0) log_message "Fermeture du gestionnaire."; printf '\nÀ bientôt !\n'; exit 0 ;;
-            *) printf '\nChoix invalide.\n'; pause_menu ;;
+            *) print_warn "Choix invalide."; pause_menu ;;
         esac
     done
 }
 
 if ! command -v git >/dev/null 2>&1; then
-    printf 'ERREUR : Git est introuvable. Installe Git avant de lancer le gestionnaire.\n' >&2
-    printf 'Documentation : https://git-scm.com/downloads\n' >&2
+    print_error "Git est introuvable. Installe Git avant de lancer le gestionnaire." >&2
+    printf '  Documentation : https://git-scm.com/downloads\n' >&2
     exit 1
 fi
 
 if [ ! -f "$CONFIG_FILE" ]; then
-    printf 'ERREUR : fichier de configuration introuvable : %s\n' "$CONFIG_FILE" >&2
+    print_error "Fichier de configuration introuvable : $CONFIG_FILE" >&2
     exit 1
 fi
 
