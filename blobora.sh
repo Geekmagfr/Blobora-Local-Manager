@@ -68,8 +68,13 @@ tools_menu() {
 
 main_menu() {
     local choice
+    local show_startup_tip=1
     while true; do
         show_header
+        if [ "$show_startup_tip" -eq 1 ] && [ "$(uname -s 2>/dev/null)" = "Darwin" ]; then
+            print_info "GUI Apple Container disponibles sur macOS, par exemple Orchard : https://orchard.andon.dev/"
+            show_startup_tip=0
+        fi
         print_section "MENU PRINCIPAL"
         ui_menu_item "1" clone "Cloner les dépôts"
         ui_menu_item "2" verify "Vérifier les dépôts"
