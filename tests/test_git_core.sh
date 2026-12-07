@@ -73,6 +73,15 @@ assert_file_missing() {
     fi
 }
 
+assert_file_contains() {
+    local label="$1" path="$2" expected="$3"
+    if [ -f "$path" ] && grep -F "$expected" "$path" >/dev/null 2>&1; then
+        pass "$label"
+    else
+        fail "$label (contenu attendu absent : $expected)"
+    fi
+}
+
 assert_git_ok() {
     local label="$1"
     shift
@@ -152,7 +161,7 @@ assert_eq "Worktree sale détecté" "dirty" "$GIT_CORE_WORKTREE"
 git_core_fast_forward "$CLONE_REPO"
 assert_eq "Mise à jour dépôt sale ignorée" "skipped" "$GIT_CORE_STATUS"
 assert_eq "Code stable dépôt sale" "WORKTREE_DIRTY" "$GIT_CORE_ERROR_CODE"
-assert_file_exists "Modification locale conservée" "$CLONE_REPO/README.md"
+assert_file_contains "Modification locale conservée" "$CLONE_REPO/README.md" "Modification locale"
 git -C "$CLONE_REPO" checkout -- README.md
 
 # 6. Une branche sans amont est signalée sans tentative de fetch.
