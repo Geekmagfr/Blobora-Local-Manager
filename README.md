@@ -2,4 +2,89 @@
 
 Gestionnaire local de l'environnement de travail de l'écosystème Blobora.
 
-Le socle A0 est en cours de construction sur une branche dédiée.
+## Objectifs
+
+- Centraliser le clonage, le contrôle et la mise à jour des dépôts Blobora.
+- Préparer un environnement local cohérent pour le développement et les traitements déportés.
+- Détecter progressivement les outils et dépendances nécessaires à chaque projet.
+- Fournir des diagnostics lisibles et des instructions d'installation vérifiables.
+
+## Prérequis A0
+
+- macOS ou Linux avec Bash 3.2+.
+- Git installé et accessible dans le `PATH`.
+- Accès réseau à GitHub pour cloner et mettre à jour les dépôts.
+
+Le socle vise prioritairement macOS et reste compatible avec Bash 3.2, fourni historiquement avec macOS.
+
+## Installation et lancement
+
+Clone le gestionnaire directement dans le dossier qui doit contenir les autres dépôts Blobora :
+
+```bash
+git clone https://github.com/Geekmagfr/Blobora-Local-Manager.git
+cd Blobora-Local-Manager
+bash ./blobora.sh
+```
+
+Par défaut, le workspace est automatiquement défini comme **le répertoire parent de Blobora-Local-Manager**. Les autres dépôts seront donc clonés à côté du gestionnaire, sur le même volume.
+
+Exemple :
+
+```text
+Dev/
+└── Blobora-project/
+    ├── Blobora-Local-Manager/
+    ├── Blobora-Project-Template/
+    ├── Blobora-Automotive/
+    ├── Blobora-Portal/
+    └── Blobora-Slot-Racing/
+```
+
+Cette détection fonctionne également lorsque le dossier parent se trouve sur un disque externe ou contient des espaces dans son nom. Aucun chemin absolu propre à une machine n'est codé en dur.
+
+Pour choisir ponctuellement un autre workspace, la variable `BLOBORA_WORKSPACE` reste disponible :
+
+```bash
+BLOBORA_WORKSPACE="/Volumes/MonDisque/AutreDossier" bash ./blobora.sh
+```
+
+## Menu A0
+
+1. **Cloner les dépôts** configurés qui ne sont pas encore présents.
+2. **Vérifier les dépôts** : présence, branche, modifications locales et suivi distant.
+3. **Mettre à jour les dépôts** : récupération distante et avance rapide uniquement.
+4. **Outils et environnement local** : sous-menu préparé, diagnostic détaillé prévu en A1.
+
+## Dépôts gérés
+
+La liste est maintenue dans `config/repositories.conf`. Format :
+
+```text
+directory|display_name|clone_url
+```
+
+Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Local Manager lui-même n'est pas ajouté à cette liste.
+
+## Sécurité Git
+
+- Aucun `reset --hard`, nettoyage forcé ou écrasement de modifications locales.
+- Une mise à jour est ignorée si le dépôt contient des modifications non commitées.
+- Les mises à jour utilisent `git merge --ff-only` : aucune fusion automatique avec création de commit.
+- Les dépôts absents, sans branche amont ou présentant une divergence sont signalés.
+
+## Architecture
+
+- `blobora.sh` : point d'entrée et menus.
+- `lib/ui.sh` : affichage et interactions.
+- `lib/repositories.sh` : clonage, vérification et mise à jour Git.
+- `config/repositories.conf` : catalogue des dépôts gérés.
+- `docs/A0-SCOPE.md` : périmètre et critères d'acceptation.
+
+## Feuille de route
+
+- **A0 — Socle :** menus et gestion des dépôts Git.
+- **A1 — Diagnostic :** inventaire du système et des outils installés.
+- **A2 — Installation assistée :** commandes et liens officiels d'installation.
+- **A3 — Dépendances projets :** déclarations propres à chaque dépôt.
+- **A4 — Traitements locaux :** orchestration des outils et tâches déportées.
