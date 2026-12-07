@@ -95,6 +95,7 @@ Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Lo
 
 Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour pouvoir être réutilisé par un futur module de Blobora Portal.
 
+- [Contrat fonctionnel v1 et schémas JSON](docs/GIT-CORE-CONTRACT.md) (`schemas/git-core-*.schema.json`)
 - [Architecture de Blobora Git Core](docs/GIT-CORE-ARCHITECTURE.md)
 - [Conception du futur module Git Portal](docs/PORTAL-GIT-MODULE.md)
 - [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
