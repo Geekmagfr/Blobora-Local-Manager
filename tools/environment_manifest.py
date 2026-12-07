@@ -112,7 +112,7 @@ def validate_manifest(data):
                 errors.append(prefix + " : nom d'exécutable invalide.")
         elif kind == "project_file":
             path = detection.get("path")
-            normalized = path.replace("\\\\", "/") if isinstance(path, str) else ""
+            normalized = path.replace("\\", "/") if isinstance(path, str) else ""
             if not normalized or os.path.isabs(path) or ".." in normalized.split("/"):
                 errors.append(prefix + " : chemin de fichier projet invalide.")
         version = item.get("version")
