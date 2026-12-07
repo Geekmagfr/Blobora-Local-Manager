@@ -19,16 +19,34 @@ Le socle vise prioritairement macOS et reste compatible avec Bash 3.2, fourni hi
 
 ## Installation et lancement
 
+Clone le gestionnaire directement dans le dossier qui doit contenir les autres dépôts Blobora :
+
 ```bash
 git clone https://github.com/Geekmagfr/Blobora-Local-Manager.git
 cd Blobora-Local-Manager
-bash blobora.sh
+bash ./blobora.sh
 ```
 
-Le répertoire de travail est par défaut `~/Developer/Blobora`. Il peut être redéfini avec `BLOBORA_WORKSPACE` :
+Par défaut, le workspace est automatiquement défini comme **le répertoire parent de Blobora-Local-Manager**. Les autres dépôts seront donc clonés à côté du gestionnaire, sur le même volume.
+
+Exemple :
+
+```text
+Dev/
+└── Blobora-project/
+    ├── Blobora-Local-Manager/
+    ├── Blobora-Project-Template/
+    ├── Blobora-Automotive/
+    ├── Blobora-Portal/
+    └── Blobora-Slot-Racing/
+```
+
+Cette détection fonctionne également lorsque le dossier parent se trouve sur un disque externe ou contient des espaces dans son nom. Aucun chemin absolu propre à une machine n'est codé en dur.
+
+Pour choisir ponctuellement un autre workspace, la variable `BLOBORA_WORKSPACE` reste disponible :
 
 ```bash
-BLOBORA_WORKSPACE="$HOME/Projects/Blobora" bash blobora.sh
+BLOBORA_WORKSPACE="/Volumes/MonDisque/AutreDossier" bash ./blobora.sh
 ```
 
 ## Menu A0
