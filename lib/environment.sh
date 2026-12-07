@@ -7,7 +7,7 @@ environment_diagnostics() {
 
     print_section "DIAGNOSTIC DE L'ENVIRONNEMENT"
     printf '  Système : %s\n' "$(uname -s 2>/dev/null || printf 'inconnu')"
-    printf '  Bash : %s\n' "\${BASH_VERSION:-inconnu}"
+    printf '  Bash : %s\n' "${BASH_VERSION:-inconnu}"
 
     if command -v git >/dev/null 2>&1; then
         print_ok "Git disponible : $(git --version 2>/dev/null)"
