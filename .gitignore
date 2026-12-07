@@ -1,0 +1,10 @@
+# Runtime output
+logs/
+reports/
+
+# macOS
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/
