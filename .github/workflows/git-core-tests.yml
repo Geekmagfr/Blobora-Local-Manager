@@ -18,8 +18,8 @@ on:
 
 jobs:
   git-core-tests:
-    name: Git Core / \${{ matrix.os }}
-    runs-on: \${{ matrix.os }}
+    name: Git Core / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -39,8 +39,8 @@ jobs:
         run: bash ./tests/test_git_core.sh
 
   environment-manifest-tests:
-    name: Manifest tests / Python \${{ matrix.python-version }} / \${{ matrix.os }}
-    runs-on: \${{ matrix.os }}
+    name: Manifest tests / Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +59,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: \${{ matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
       - name: Run manifest tests
         run: python -m unittest discover -s tests -p 'test_environment_manifest.py' -v
       - name: Validate Local Manager manifest JSON
