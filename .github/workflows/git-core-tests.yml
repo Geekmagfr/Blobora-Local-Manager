@@ -1,0 +1,34 @@
+name: Git Core tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - "lib/git_core.sh"
+      - "tests/**"
+      - ".github/workflows/git-core-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  contract-tests:
+    name: Bash ${{ matrix.bash }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bash: system
+          - os: macos-latest
+            bash: system
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Show runtime versions
+        run: |
+          bash --version
+          git --version
+      - name: Run Git Core regression suite
+        run: bash ./tests/test_git_core.sh
