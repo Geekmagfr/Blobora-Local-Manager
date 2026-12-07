@@ -41,15 +41,16 @@ La déclaration `environnements` est une capacité générique, décidée module
 
 ## 3. Périmètre fonctionnel envisagé
 
-### Première version
+### Première version (G5) — lecture seule
 
-- Tableau de bord des dépôts configurés.
-- État : branche, HEAD, branche amont, modifications locales, avance/retard.
+- Tableau de bord des seuls dépôts explicitement déclarés en configuration serveur.
+- État : branche, HEAD, branche amont, modifications locales, avance/retard sur références locales disponibles.
 - Diagnostic de Git et de l'accès aux répertoires autorisés.
-- Fetch explicite.
-- Consultation de l'historique récent.
-- Affichage d'un résumé des différences.
-- Journal des opérations.
+- Consultation des branches et de l'historique récent borné.
+- Affichage d'un résumé des différences borné.
+- Journal des consultations et diagnostics.
+
+Aucun fetch n'est inclus dans G5 : il modifie les références Git locales et implique un accès réseau. Il sera étudié en G6 avec les opérations mutantes.
 
 ### Évolutions ultérieures, après validation de sécurité
 
@@ -75,19 +76,19 @@ Le module ne peut gérer que les dépôts présents sur le serveur. Il ne peut p
 
 ## 5. Permissions et audit
 
-Permissions envisagées, à adapter aux conventions du noyau :
+Permissions envisagées, à déclarer dans la matrice du module (préfixe git.) :
 
-- git.consulter : consulter dépôts, états et historiques.
-- git.diagnostiquer : lancer les contrôles sans modifier les références.
-- git.synchroniser : lancer fetch et opérations de synchronisation autorisées.
-- git.cloner : cloner dans une racine autorisée.
-- git.branches : opérations de branche explicitement permises.
+- git.consulter : repository.list, repository.inspect, branch.list, history.list et diff.summary.
+- git.diagnostiquer : contrôles de configuration et d'accès sans mutation Git.
+- git.fetch : repository.fetch, ultérieurement.
+- git.cloner : repository.clone, ultérieurement.
+- git.synchroniser : repository.fast_forward, ultérieurement.
 
 Les permissions d'écriture ne sont pas accordées par défaut. Les actions sensibles demandent une confirmation explicite et sont journalisées avec l'utilisateur, le dépôt, l'action, le résultat et l'environnement. Les secrets ne figurent jamais dans le journal.
 
 ## 6. Exécution des opérations
 
-Le module passe par un service applicatif dédié et un adaptateur d'exécution. Il n'appelle jamais exec, shell_exec ou un shell avec une chaîne construite à partir d'une requête.
+Le module passe par un service applicatif dédié et un adaptateur d'exécution. Celui-ci utilise proc_open avec un tableau d'arguments et jamais de shell, exec, shell_exec ou de chaîne de commande construite depuis une requête. Voir G4-PORTAL-ADAPTER.md pour le contrat détaillé.
 
 L'adaptateur doit transmettre une liste d'arguments à Git, imposer le répertoire de travail contrôlé, limiter la durée et la taille des sorties, et normaliser les codes de retour.
 
@@ -124,7 +125,11 @@ Le module ne doit pas dépendre de l'implémentation Bash du Local Manager. Il d
 - Les opérations d'écriture sont journalisées et couvertes par des tests.
 - Le contrat est testé de manière identique pour l'adaptateur Local Manager et l'adaptateur Portal.
 
-## 10. Hors périmètre initial
+## 10. Références de conception
+
+La spécification détaillée de l'adaptateur PHP, de sa configuration serveur, de son exécuteur, des permissions, de l'audit, des verrous et des tests est définie dans [G4 — Contrat de l'adaptateur Blobora Portal](G4-PORTAL-ADAPTER.md). La première implémentation est limitée à la lecture seule ; le fetch est différé.
+
+## 11. Hors périmètre initial
 
 - Administration Git du poste client depuis Portal.
 - Terminal Web ou éditeur de fichiers.
