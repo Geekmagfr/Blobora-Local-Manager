@@ -1,10 +1,10 @@
 # Feuille de route — Blobora Git Core
 
-**Statut :** proposition de séquencement. Les étapes ne sont pas réputées réalisées par leur seule inscription.
+**Statut :** G0 est spécifié en version de conception 0.1.0 ; les autres étapes restent planifiées. Une étape n'est terminée qu'après implémentation, tests exécutés et validation.
 
 | Étape | Objectif | Résultat attendu | Dépendances |
 |---|---|---|---|
-| G0 | Stabiliser le contrat | Opérations, formats de résultats, codes d'erreur, règles de sécurité documentés | A0 existant |
+| G0 | Stabiliser le contrat | Contrat JSON v1, opérations, résultats, codes d'erreur, schémas et règles de sécurité documentés | A0 existant — spécification 0.1.0 publiée |
 | G1 | Découpler Local Manager | UI terminal séparée des opérations, appels conformes au contrat | G0 |
 | G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 |
 | G3 | Diagnostic local | Version Git, capacités, racines, permissions et état des dépôts | A1 |
