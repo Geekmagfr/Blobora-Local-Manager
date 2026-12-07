@@ -86,17 +86,13 @@
         "operation"
       ],
       "required": false,
-      "version": {
-        "scheme": "opaque"
-      },
       "platforms": [
         "macos",
         "linux"
       ],
       "detection": {
         "type": "executable",
-        "command": "docker",
-        "version_probe": "docker.version"
+        "command": "docker"
       }
     },
     {
@@ -110,16 +106,12 @@
         "operation"
       ],
       "required": false,
-      "version": {
-        "scheme": "opaque"
-      },
       "platforms": [
         "macos"
       ],
       "detection": {
         "type": "executable",
-        "command": "container",
-        "version_probe": "container.version"
+        "command": "container"
       }
     }
   ]
