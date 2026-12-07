@@ -24,7 +24,12 @@ def inside_root(root, candidate):
 
 def version_parts(value):
     match = VERSION_TOKEN.search(value or "")
-    return tuple(int(part) for part in match.group(0).split(".")) if match else None
+    if not match:
+        return None
+    parts = [int(part) for part in match.group(0).split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
 
 
 def version_satisfies(actual, constraint):
@@ -82,13 +87,17 @@ def validate_manifest(data):
             errors.append(prefix + " : identifiant dupliqué " + identifier + ".")
         else:
             seen.add(identifier)
-        if item.get("category") not in categories:
+        category = item.get("category")
+        if not isinstance(category, str) or category not in categories:
             errors.append(prefix + " : catégorie invalide.")
+        for field in ("name", "purpose"):
+            if not isinstance(item.get(field), str) or not item.get(field, "").strip():
+                errors.append(prefix + " : " + field + " doit être une chaîne non vide.")
         scopes = item.get("scopes")
-        if not isinstance(scopes, list) or not scopes or any(x not in scopes_allowed for x in scopes):
+        if not isinstance(scopes, list) or not scopes or any(not isinstance(x, str) or x not in scopes_allowed for x in scopes):
             errors.append(prefix + " : scopes invalides.")
         platforms = item.get("platforms")
-        if not isinstance(platforms, list) or not platforms or any(x not in platforms_allowed for x in platforms):
+        if not isinstance(platforms, list) or not platforms or any(not isinstance(x, str) or x not in platforms_allowed for x in platforms):
             errors.append(prefix + " : plateformes invalides.")
         if not isinstance(item.get("required"), bool):
             errors.append(prefix + " : required doit être booléen.")
