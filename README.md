@@ -13,7 +13,7 @@ Gestionnaire local de l'environnement de travail de l'écosystème Blobora.
 
 - macOS ou Linux avec Bash 3.2+.
 - Git installé et accessible dans le \`PATH\`.
-- Python 3.8+ facultatif pour l'analyse des manifestes JSON ; sans Python, les fonctions Git restent disponibles.
+- Python 3.11+ facultatif pour l'analyse des manifestes JSON ; sans Python, les fonctions Git restent disponibles.
 
 Le socle vise prioritairement macOS et reste compatible avec Bash 3.2, fourni historiquement avec macOS.
 
@@ -56,7 +56,7 @@ Les couleurs peuvent être désactivées en lançant le programme avec \`NO_COLO
 3. **Mettre à jour les dépôts** : récupération distante et avance rapide uniquement.
 4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, puis lecture des manifestes \`.blobora-environment.json\` des dépôts configurés.
 
-Le diagnostic des manifestes utilise Python 3.8+ et sa bibliothèque standard. Python reste facultatif pour le fonctionnement général du gestionnaire.
+Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. Python reste facultatif pour le fonctionnement général du gestionnaire.
 
 ## Sécurité Git et manifestes
 
