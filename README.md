@@ -68,6 +68,10 @@ Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. 
 - Les chemins de fichiers déclarés sont vérifiés pour rester dans la racine du dépôt.
 - Aucune installation automatique n'est proposée.
 
+## CI et validations
+
+La stratégie et le périmètre des contrôles GitHub Actions sont décrits dans [docs/CI-VALIDATION.md](docs/CI-VALIDATION.md). Les validations nécessitant un moteur de conteneurs ou le matériel réel restent distinctes des tests exécutés sur les runners.
+
 ## Tests Git Core
 
 \`\`\`bash
