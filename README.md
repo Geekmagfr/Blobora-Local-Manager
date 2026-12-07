@@ -73,6 +73,16 @@ Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Lo
 - Les mises à jour utilisent `git merge --ff-only` : aucune fusion automatique avec création de commit.
 - Les dépôts absents, sans branche amont ou présentant une divergence sont signalés.
 
+## Tests Git Core
+
+La suite de régression de l'API interne est exécutable sans accès réseau :
+
+```bash
+bash ./tests/test_git_core.sh
+```
+
+Elle utilise des dépôts temporaires et couvre les scénarios de clonage, inspection, dépôt sale, branche amont, récupération distante, fast-forward et divergence. Voir [la documentation G2](docs/G2-TESTS.md) pour le périmètre et les limites.
+
 ## Architecture
 
 - `blobora.sh` : point d'entrée et menus.
@@ -99,7 +109,8 @@ Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour p
 - [Contrat fonctionnel v1 et schémas JSON](docs/GIT-CORE-CONTRACT.md) (`schemas/git-core-*.schema.json`)
 - [Architecture de Blobora Git Core](docs/GIT-CORE-ARCHITECTURE.md)
 - [Première extraction G1 et API interne](docs/G1-EXTRACTION.md)
+- [Tests contractuels G2](docs/G2-TESTS.md)
 - [Conception du futur module Git Portal](docs/PORTAL-GIT-MODULE.md)
 - [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
 
-La première extraction G1 conserve les menus et le comportement utilisateur. L'API interne Bash est une étape d'adaptation ; l'échange JSON de bout en bout et les tests contractuels restent à réaliser avant toute intégration Web.
+La première extraction G1 conserve les menus et le comportement utilisateur. L'API interne Bash est une étape d'adaptation ; la suite G2 teste ses comportements, mais l'échange JSON de bout en bout et la validation des schémas restent à réaliser avant toute intégration Web.
