@@ -1,0 +1,27 @@
+# Feuille de route — Blobora Git Core
+
+**Statut :** proposition de séquencement. Les étapes ne sont pas réputées réalisées par leur seule inscription.
+
+| Étape | Objectif | Résultat attendu | Dépendances |
+|---|---|---|---|
+| G0 | Stabiliser le contrat | Opérations, formats de résultats, codes d'erreur, règles de sécurité documentés | A0 existant |
+| G1 | Découpler Local Manager | UI terminal séparée des opérations, appels conformes au contrat | G0 |
+| G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 |
+| G3 | Diagnostic local | Version Git, capacités, racines, permissions et état des dépôts | A1 |
+| G4 | Préparer l'adaptateur Portal | Contrat d'exécution, configuration serveur, permissions et audit définis dans Portal | G0–G2 |
+| G5 | Module Portal en lecture | Liste, état, diagnostic, historique et différences bornées | G4 + restriction d'environnement disponible dans Portal |
+| G6 | Écritures contrôlées | Clone, fetch et fast-forward avec confirmation, permissions et audit | G5 |
+| G7 | Fournisseurs distants | API GitHub/GitLab isolées et credentials à privilèges minimaux | G5 |
+| G8 | Évaluer un moteur commun | Décider, sur preuves, si un exécutable autonome JSON vaut mieux que deux adaptateurs natifs | G2 + G5 |
+
+## Règles de progression
+
+- Une étape est terminée seulement après implémentation, tests exécutés et validation.
+- Une PR par étape ou unité cohérente, sans mélanger refonte fonctionnelle et évolution graphique.
+- Ne pas commencer G5 avant que Portal applique réellement la restriction environnements au niveau du noyau.
+- La production est interdite pour le module Portal tant que cette règle est retenue.
+- Les opérations d'écriture restent désactivées tant que permissions, racines autorisées, audit et tests de non-régression ne sont pas en place.
+
+## Relation avec la feuille de route A0–A4 du Local Manager
+
+Les étapes G0–G2 complètent le socle A0. G3 s'appuie sur A1 et A3. G4–G8 sont une trajectoire d'intégration distincte ; elles ne doivent pas retarder les fonctions locales prévues du Local Manager.
