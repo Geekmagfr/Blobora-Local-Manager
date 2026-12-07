@@ -103,6 +103,7 @@ Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour p
 - [Première extraction G1 et API interne](docs/G1-EXTRACTION.md)
 - [Tests contractuels G2](docs/G2-TESTS.md)
 - [Conception du futur module Git Portal](docs/PORTAL-GIT-MODULE.md)
+- [Contrat détaillé de l'adaptateur Portal G4](docs/G4-PORTAL-ADAPTER.md)
 - [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
 
 La première extraction G1 conserve les menus et le comportement utilisateur. L'API interne Bash est une étape d'adaptation ; l'échange JSON de bout en bout et la validation des schémas restent à réaliser avant toute intégration Web.

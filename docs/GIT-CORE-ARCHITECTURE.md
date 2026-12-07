@@ -1,6 +1,6 @@
 # Architecture cible — Blobora Git Core
 
-**Statut :** orientation validée ; extraction Bash G1 fusionnée ; suite de régression G2 en cours.
+**Statut :** G0 à G3 fusionnées ; G4 formalise l'adaptateur PHP Portal et son périmètre initial en lecture seule.
 **Projet consommateur initial :** Blobora Local Manager.
 **Projet consommateur futur :** module Git de Blobora Portal.
 
@@ -14,10 +14,10 @@ Le besoin futur Portal est une contrainte dès la conception : les règles méti
 
 - **Blobora Git Core (contrat fonctionnel)** : définit les opérations, leurs paramètres, les résultats normalisés, les erreurs et les invariants de sécurité. La première implémentation locale expose une API Bash interne ; le JSON reste le format d'échange de référence à mettre en œuvre et tester avant l'adaptateur Portal.
 - **Adaptateur Local Manager** : interface Bash actuelle ; traduit les choix de l'utilisateur en opérations du contrat et présente les résultats dans le terminal.
-- **Adaptateur Portal** : futur module PHP ; expose les opérations autorisées dans l'interface Web, applique les permissions Portal et transmet les demandes au moteur local autorisé.
+- **Adaptateur Portal** : futur module PHP natif ; expose les opérations autorisées dans l'interface Web, applique les permissions Portal et appelle Git sur le serveur via un exécuteur dédié à arguments séparés. Il ne dépend pas du Local Manager Bash, d'un service HTTP secondaire ou d'un exécutable autonome.
 - **Adaptateurs de fournisseurs distants** : intégrations éventuelles avec GitHub ou GitLab par API. Elles ne doivent pas être confondues avec l'accès Git aux dépôts présents sur le disque du serveur.
 
-Le contrat partagé est prioritaire sur le partage immédiat du code. Bash et PHP ont des environnements d'exécution différents : il ne faut pas forcer une dépendance technique prématurée. Une implémentation commune sous forme d'exécutable autonome pourra être évaluée après stabilisation du contrat et mesure du coût réel de maintenance.
+Le contrat partagé est prioritaire sur le partage immédiat du code. Pour Portal, le JSON v1 est la représentation canonique des requêtes/réponses et fixtures contractuelles ; les appels internes PHP peuvent utiliser des objets typés sans sérialisation JSON à chaque étape. Bash et PHP ont des environnements d'exécution différents : il ne faut pas forcer une dépendance technique prématurée. Une implémentation commune sous forme d'exécutable autonome pourra être évaluée après stabilisation du contrat et mesure du coût réel de maintenance.
 
 ## 3. Contrat fonctionnel
 
