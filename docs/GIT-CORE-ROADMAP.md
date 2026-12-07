@@ -90,3 +90,64 @@ La sauvegarde et la restauration d'une instance (base SQL et fichiers Portal coh
 ## Relation avec la feuille de route A0–A4 du Local Manager
 
 Les étapes G0–G3 complètent le socle A0 et amorcent A1/A3. G4–G8 sont une trajectoire d'intégration distincte ; elles ne doivent pas retarder les fonctions locales prévues du Local Manager. La création et la gestion d'instances Portal locales constituent une piste fonctionnelle indépendante, qui sera planifiée et livrée séparément.
+
+
+## LC1 — Diagnostic et maintenance d'Apple Container
+
+Cette étape concerne le **menu Outils de `blobora.sh`**. Elle constitue une fonction locale indépendante de Git Core et prépare l'utilisation future d'Apple Container comme moteur alternatif sur macOS. Elle ne met pas encore en œuvre le déploiement d'instances Portal.
+
+### Informations de compatibilité matérielle et système
+
+Le diagnostic doit afficher les sorties réelles des commandes suivantes, sans les réduire à une simple détection :
+
+```bash
+uname -m
+sw_vers
+```
+
+Le résultat doit permettre d'identifier l'architecture matérielle et la version/build de macOS. Le gestionnaire doit ensuite confronter ces informations aux prérequis Apple Container documentés pour la version installée, et présenter un verdict explicite. Une architecture ou une version inconnue ne doit jamais être déclarée compatible par défaut.
+
+### Vérification du fonctionnement Apple Container
+
+Le menu doit distinguer au minimum les états suivants :
+
+- **Non applicable** : système autre que macOS ou plateforme non prise en charge.
+- **Non installé** : exécutable `container` absent du PATH.
+- **Installé mais indisponible** : outil présent, mais service/système de conteneurs arrêté ou inaccessible.
+- **Opérationnel** : contrôles de disponibilité réussis et test fonctionnel non destructif concluant.
+- **Dégradé / non vérifié** : prérequis partiels, version inconnue ou test impossible.
+
+Le contrôle doit vérifier la présence de l'outil, identifier sa version, vérifier l'état du système Apple Container et réaliser un test fonctionnel réel, non destructif et reproductible. Les commandes de diagnostic doivent être adaptées aux commandes effectivement exposées par la version installée : ne pas supposer que l'interface Apple Container est identique à Docker. Si le test nécessite de télécharger une image, l'indiquer clairement et isoler/nettoyer les ressources temporaires créées par le test. Ne jamais arrêter ou supprimer les conteneurs de l'utilisateur pendant un simple diagnostic.
+
+### Mise à jour Apple Container
+
+Ajouter une entrée explicite dans le menu Outils pour lancer la procédure de mise à jour demandée :
+
+```bash
+container system stop
+/usr/local/bin/update-container.sh
+```
+
+Le gestionnaire doit :
+- vérifier au préalable la présence et l'accessibilité du script de mise à jour ;
+- expliquer que l'arrêt du système Apple Container peut interrompre les conteneurs en cours ;
+- demander une confirmation explicite avant d'exécuter la séquence ;
+- exécuter les deux commandes dans l'ordre indiqué et ne pas lancer le script si l'arrêt échoue ;
+- afficher et journaliser le résultat de chaque étape, sans masquer les codes de retour ;
+- relancer ensuite les contrôles de disponibilité et afficher le résultat post-mise à jour ;
+- signaler clairement toute intervention manuelle nécessaire, sans prétendre qu'une mise à jour a réussi si le script retourne une erreur.
+
+Le chemin du script est celui demandé à ce stade ; il devra être configurable ou vérifié explicitement si les installations cibles utilisent un autre emplacement.
+
+### Critères d'acceptation
+
+- Le menu Outils présente les informations `uname -m` et `sw_vers` sur macOS.
+- Le verdict de compatibilité matérielle/système est distinct de l'état de fonctionnement du service.
+- L'absence d'Apple Container ne bloque pas les autres fonctions de Blobora Local Manager.
+- Le diagnostic n'arrête, ne met à jour et ne supprime aucune ressource utilisateur.
+- La mise à jour requiert une confirmation et respecte strictement l'ordre arrêt puis script.
+- Les erreurs et codes de retour sont visibles et consignés dans le journal.
+- Les tests automatisés couvrent les cas macOS/non-macOS, outil absent, service indisponible, test fonctionnel réussi/échoué, script absent, échec de l'arrêt et échec de mise à jour ; ils utilisent des commandes simulées et n'exécutent pas de mise à jour réelle.
+- La compatibilité Bash 3.2 est conservée pour le code d'interface et d'orchestration.
+
+Cette étape devra être réalisée dans une PR dédiée. Elle ne doit pas rendre Apple Container obligatoire : Docker reste le moteur de référence multiplateforme et Apple Container demeure une option réservée aux environnements macOS compatibles.
