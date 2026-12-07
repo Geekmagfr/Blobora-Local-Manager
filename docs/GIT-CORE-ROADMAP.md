@@ -26,14 +26,28 @@ G1 expose une API interne Bash (fonctions et champs de résultat) afin de prése
 
 Cette évolution concerne le **menu principal de Blobora Local Manager** et reste distincte du module Git Portal.
 
-L'objectif est de permettre de créer et gérer plusieurs instances Portal locales de test, en s'appuyant en priorité sur l'environnement Docker Compose de développement déjà présent dans le dépôt Blobora Portal (Apache/PHP, MariaDB et services associés), plutôt que de maintenir un second stack technique divergent.
+L'objectif est de permettre de créer et gérer plusieurs instances Portal locales, en réutilisant autant que possible l'environnement de développement existant dans le dépôt Blobora Portal (Apache/PHP, MariaDB et services associés).
+
+### Moteurs de conteneurs : priorité Docker, option Apple Container
+
+Le gestionnaire doit proposer le choix du moteur lors de la création ou de la configuration d'une instance :
+
+1. **Docker — moteur de référence et choix prioritaire.** Il doit être privilégié pour la compatibilité multiplateforme (macOS, Linux et Windows), la disponibilité de Docker Compose et la réutilisation du stack de développement existant de Portal.
+2. **Apple Container — moteur alternatif facultatif sur macOS.** Il doit être proposé uniquement lorsque l'outil est installé et que les capacités requises sont vérifiées. Il ne doit pas être présenté comme disponible sur Linux ou Windows.
+
+L'architecture du gestionnaire doit isoler le moteur derrière un adaptateur/provider afin que les fonctions de gestion d'instances ne dépendent pas directement de commandes propres à Docker. Le provider Docker est le chemin de référence. Le provider Apple Container devra utiliser ses propres mécanismes et ne pourra réutiliser les fichiers Compose que si une compatibilité réelle est démontrée ; ne pas supposer une compatibilité complète avec Docker Compose.
+
+Avant de proposer Apple Container pour un déploiement Portal, vérifier et tester la prise en charge effective des éléments nécessaires : images OCI, réseau entre services, publication des ports, montages persistants, démarrage coordonné Apache/PHP et SQL, contrôles de santé, arrêt/recréation et conservation des données. Si une capacité manque, l'interface doit l'indiquer clairement et proposer Docker plutôt que dégrader silencieusement l'environnement.
+
+Le diagnostic des prérequis doit détecter les moteurs installés, leurs versions et les capacités utiles. Le choix du moteur est enregistré dans la configuration de chaque instance ; une instance existante ne doit jamais changer de moteur implicitement.
 
 ### Création d'une instance
 
 Le menu « Nouvelle installation » doit permettre de :
 - créer une instance avec un identifiant/dossier propre, choisi par l'utilisateur ;
+- choisir le moteur : Docker (par défaut/recommandé) ou Apple Container (macOS uniquement, si compatible) ;
 - choisir un profil : **installation prête à tester** (Portal installé et configuré) ou **préinstallation** (fichiers Portal déployés, serveur Apache/PHP prêt, base et utilisateur SQL créés, assistant d'installation à terminer dans le navigateur) ;
-- vérifier les prérequis Docker et Docker Compose, les ports et l'espace disponible avant déploiement ;
+- vérifier les prérequis du moteur sélectionné, les ports et l'espace disponible avant déploiement ;
 - attribuer des ports locaux disponibles sans collision avec les autres instances ;
 - afficher l'URL locale et les informations nécessaires pour accéder à l'instance, sans exposer de secrets dans les journaux.
 
@@ -43,10 +57,10 @@ Chaque instance est autonome et possède ses propres conteneurs, sa configuratio
 
 - Un stockage SQL dédié par instance.
 - Un stockage persistant dédié aux fichiers et données Portal (configuration, médias, extensions et autres fichiers générés).
-- Des volumes Docker nommés ou des répertoires hôtes dédiés, avec des noms et chemins déterministes propres à l'instance.
+- Des volumes nommés ou des répertoires hôtes dédiés, avec des noms et chemins déterministes propres à l'instance, selon les capacités du moteur choisi.
 - Aucun volume ni répertoire de données partagé par défaut entre deux instances.
-- Les fichiers Compose et la configuration de chaque instance sont conservés dans le workspace, dans un répertoire tel que `local-instances/<identifiant>/`.
-- La suppression/recréation des conteneurs ne doit jamais supprimer implicitement les données. Les commandes de type `docker compose down -v` sont interdites dans les parcours ordinaires du gestionnaire.
+- Les fichiers de définition et la configuration de chaque instance sont conservés dans le workspace, dans un répertoire tel que `local-instances/<identifiant>/`.
+- La suppression/recréation des conteneurs ne doit jamais supprimer implicitement les données. Les commandes de type `docker compose down -v` sont interdites dans les parcours ordinaires du gestionnaire ; les opérations équivalentes doivent être proscrites pour tout autre moteur.
 
 ### Gestion du cycle de vie
 
@@ -59,10 +73,10 @@ La sauvegarde et la restauration d'une instance (base SQL et fichiers Portal coh
 
 ### Principes d'implémentation
 
-- Réutiliser et adapter les fichiers Compose et conventions du dépôt Portal ; ne pas copier aveuglément une configuration qui deviendrait obsolète.
+- Réutiliser et adapter les fichiers Compose et conventions du dépôt Portal pour le provider Docker ; ne pas copier aveuglément une configuration qui deviendrait obsolète.
 - Garder chaque instance indépendante, afin qu'une instance principale puisse rester en fonctionnement pendant que des instances éphémères de test sont créées et détruites.
-- Ne jamais exécuter des scripts ou commandes provenant d'un dépôt ou manifeste sans contrôle ; les modèles Compose utilisés doivent être issus du dépôt/version de confiance sélectionné.
-- Conserver la compatibilité du gestionnaire avec macOS/Bash 3.2 ; Docker est une dépendance facultative, vérifiée au moment de cette fonctionnalité.
+- Ne jamais exécuter des scripts ou commandes provenant d'un dépôt ou manifeste sans contrôle ; les modèles et définitions d'environnement utilisés doivent être issus du dépôt/version de confiance sélectionné.
+- Conserver la compatibilité du gestionnaire avec macOS/Bash 3.2 ; les moteurs de conteneurs sont des dépendances facultatives, vérifiées au moment de cette fonctionnalité.
 - Cette fonctionnalité doit être développée dans des PR dédiées, séparées des étapes Git Core G5 et suivantes.
 
 ## Règles de progression
