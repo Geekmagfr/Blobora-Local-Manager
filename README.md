@@ -89,3 +89,14 @@ Les dépôts sont clonés dans des sous-répertoires du workspace. Le dépôt Lo
 - **A2 — Installation assistée :** commandes et liens officiels d'installation.
 - **A3 — Dépendances projets :** déclarations propres à chaque dépôt.
 - **A4 — Traitements locaux :** orchestration des outils et tâches déportées.
+
+
+## Évolution transversale — Blobora Git Core
+
+Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour pouvoir être réutilisé par un futur module de Blobora Portal.
+
+- [Architecture de Blobora Git Core](docs/GIT-CORE-ARCHITECTURE.md)
+- [Conception du futur module Git Portal](docs/PORTAL-GIT-MODULE.md)
+- [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
+
+Cette trajectoire ne modifie pas les opérations A0 existantes. Elle prépare leur découplage et leur validation contractuelle avant toute intégration Web.
