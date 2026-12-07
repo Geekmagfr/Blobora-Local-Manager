@@ -9,7 +9,7 @@ PROJECT_ROOT="$SCRIPT_DIR"
 # Par défaut, les dépôts sont placés dans le répertoire parent du gestionnaire.
 # Cela permet de travailler directement depuis un disque externe sans chemin fixe.
 # BLOBORA_WORKSPACE reste disponible pour imposer un emplacement différent.
-if [ -n "\${BLOBORA_WORKSPACE:-}" ]; then
+if [ -n "${BLOBORA_WORKSPACE:-}" ]; then
     WORKSPACE_DIR="$BLOBORA_WORKSPACE"
 else
     WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
