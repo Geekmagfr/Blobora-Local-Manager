@@ -5,10 +5,10 @@ import argparse, json, os, re, shutil, subprocess, sys
 SCHEMA_VERSION = 1
 PLATFORMS = {"darwin": "macos", "linux": "linux", "win32": "windows"}
 PROBES = {
-    "git.version": ("git", ["--version"]),
-    "python.version": (sys.executable, ["--version"]),
-    "mkdocs.version": ("mkdocs", ["--version"]),
-    "node.version": ("node", ["--version"]),
+    "git.version": ("git", "git", ["--version"]),
+    "python.version": ("python3", sys.executable, ["--version"]),
+    "mkdocs.version": ("mkdocs", "mkdocs", ["--version"]),
+    "node.version": ("node", "node", ["--version"]),
 }
 IDENTIFIER = re.compile(r"^[A-Za-z0-9._+-]+$")
 VERSION_TOKEN = re.compile(r"\d+(?:\.\d+)*")
@@ -124,11 +124,13 @@ def validate_manifest(data):
     return errors
 
 
-def probe_version(probe_id):
+def probe_version(probe_id, expected_command=None):
     definition = PROBES.get(probe_id)
     if definition is None:
         return None
-    executable, arguments = definition
+    registered_command, executable, arguments = definition
+    if expected_command is not None and expected_command != registered_command:
+        return None
     resolved = shutil.which(executable) if os.path.basename(executable) == executable else executable
     if not resolved:
         return None
@@ -166,7 +168,7 @@ def diagnose_requirement(item, root, platform):
         status = "MANQUANT" if required else "FACULTATIF ABSENT"
         return status, name + " — exécutable introuvable : " + command
     probe_id = detection.get("version_probe")
-    actual = probe_version(probe_id) if probe_id else None
+    actual = probe_version(probe_id, command) if probe_id else None
     constraint = item.get("version")
     if constraint and actual is None:
         return "VERSION INCONNUE", name + " — présent (" + command + "), version non vérifiable"
