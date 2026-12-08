@@ -206,7 +206,10 @@ def main():
         return 2
     print("  Fichier : " + CATALOG_NAME)
     evidence = None
-    if args.collect_evidence:
+    if args.collect_evidence and any(
+        check.get("execution", {}).get("mode") == "github_actions"
+        for check in catalog.get("checks", [])
+    ):
         try:
             from github_actions_evidence import collect_for_repository
             sha, evidence = collect_for_repository(args.repo_root, catalog)
