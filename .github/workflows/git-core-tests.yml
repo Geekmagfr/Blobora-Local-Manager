@@ -13,7 +13,6 @@ on:
       - "config/**"
       - ".blobora-environment.json"
       - ".blobora-validation.json"
-      - ".blobora-validation.json"
       - ".github/workflows/**"
       - "README.md"
       - "docs/**"
