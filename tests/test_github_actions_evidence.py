@@ -52,10 +52,10 @@ class EvidenceCollectorTests(unittest.TestCase):
         return result, calls
 
     def runs_path(self):
-        return "/repos/example/project/actions/runs?head_sha=%s&per_page=100" % self.sha
+        return "/repos/example/project/actions/runs?head_sha=%s&per_page=100&page=1" % self.sha
 
     def jobs_path(self):
-        return "/repos/example/project/actions/runs/123/jobs?per_page=100"
+        return "/repos/example/project/actions/runs/123/jobs?per_page=100&page=1"
 
     def test_success_requires_exact_sha_workflow_and_job(self):
         wrong_sha = dict(self.run, head_sha="b" * 40)
@@ -135,7 +135,7 @@ class EvidenceCollectorTests(unittest.TestCase):
             calls.append(path)
             if path == self.runs_path():
                 return {"workflow_runs": [latest, older]}
-            if path.endswith("/124/jobs?per_page=100"):
+            if path.endswith("/124/jobs?per_page=100&page=1"):
                 return {"jobs": [{"name": "Unit tests", "status": "completed", "conclusion": "success"}]}
             raise AssertionError("Older run must not be queried")
 
@@ -163,6 +163,63 @@ class EvidenceCollectorTests(unittest.TestCase):
         with self.assertRaises(MODULE.EvidenceError):
             MODULE.parse_repository_slug("https://example.com/owner/repo.git")
         self.assertEqual(".github/workflows/ci.yml", MODULE.workflow_path(self.run))
+
+    def test_runs_are_paginated_until_a_short_page(self):
+        first_page = [dict(self.run, id=1000 + index, head_sha="b" * 40) for index in range(100)]
+        second_page = [self.run]
+        third_page = []
+        calls = []
+
+        def fake(path):
+            calls.append(path)
+            if path.endswith("page=1"):
+                return {"workflow_runs": first_page}
+            if path.endswith("page=2"):
+                return {"workflow_runs": second_page}
+            if path.endswith("page=3"):
+                return {"workflow_runs": []}
+            if "/jobs?" in path:
+                return {"jobs": [{"name": "Unit tests", "status": "completed", "conclusion": "success"}]}
+            raise AssertionError("Unexpected API route: " + path)
+
+        result = MODULE.collect_catalog_evidence("example/project", self.sha, self.catalog, get_json=fake)
+        self.assertEqual("passed", result["unit-tests"]["status"])
+        self.assertEqual(4, len(calls))
+        self.assertTrue(any("page=2" in path for path in calls))
+        self.assertTrue(any("page=3" in path for path in calls))
+
+    def test_jobs_are_paginated_before_matching(self):
+        unrelated = [{"name": "Other job %d" % index, "status": "completed", "conclusion": "success"} for index in range(100)]
+        calls = []
+
+        def fake(path):
+            calls.append(path)
+            if path == self.runs_path():
+                return {"workflow_runs": [self.run]}
+            if path.endswith("page=1"):
+                return {"jobs": unrelated}
+            if path.endswith("page=2"):
+                return {"jobs": [{"name": "Unit tests", "status": "completed", "conclusion": "success"}]}
+            raise AssertionError("Unexpected API route: " + path)
+
+        result = MODULE.collect_catalog_evidence("example/project", self.sha, self.catalog, get_json=fake)
+        self.assertEqual("passed", result["unit-tests"]["status"])
+        self.assertEqual(3, len(calls))
+
+    def test_page_limit_never_reports_missing_proof_as_success(self):
+        def fake(path):
+            if "/actions/runs?" in path:
+                return {"workflow_runs": [{"id": index, "head_sha": self.sha, "path": ".github/workflows/ci.yml"} for index in range(100)]}
+            raise AssertionError("Jobs must not be queried after a truncated page sequence")
+
+        original_limit = MODULE.API_MAX_PAGES
+        MODULE.API_MAX_PAGES = 2
+        try:
+            result = MODULE.collect_catalog_evidence("example/project", self.sha, self.catalog, get_json=fake)
+        finally:
+            MODULE.API_MAX_PAGES = original_limit
+        self.assertEqual("not_collected", result["unit-tests"]["status"])
+        self.assertIn("tronquée", result["unit-tests"]["detail"])
 
 
 if __name__ == "__main__":
