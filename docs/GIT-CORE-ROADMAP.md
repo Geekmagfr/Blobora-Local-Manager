@@ -16,7 +16,9 @@
 
 ## G4 — Périmètre Portal
 
-**Statut :** spécification préparatoire terminée et fusionnée dans la PR #8. L'implémentation du module est suivie dans `Geekmagfr/Blobora-Portal`, roadmap `modules/git/ROADMAP.md` (GIT-01).\n\nG4 définit un adaptateur PHP natif qui exécute Git sur le serveur Portal avec des arguments séparés. Il ne dépend pas du Local Manager Bash et ne crée pas de service HTTP ou de démon. G5 sera strictement en lecture seule ; fetch, clone et fast-forward sont reportés à G6. Le module est réservé aux environnements hors production via le manifeste Portal, filtré par le noyau.
+**Statut :** spécification préparatoire terminée et fusionnée dans la PR #8. L'implémentation du module est suivie dans `Geekmagfr/Blobora-Portal`, roadmap `modules/git/ROADMAP.md` (GIT-01).
+
+G4 définit un adaptateur PHP natif qui exécute Git sur le serveur Portal avec des arguments séparés. Il ne dépend pas du Local Manager Bash et ne crée pas de service HTTP ou de démon. G5 sera strictement en lecture seule ; fetch, clone et fast-forward sont reportés à G6. Le module est réservé aux environnements hors production via le manifeste Portal, filtré par le noyau.
 
 ## Précision sur G1
 
