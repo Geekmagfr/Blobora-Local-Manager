@@ -17,7 +17,7 @@ Les filtres de chemins sont maintenus dans `.github/workflows/git-core-tests.yml
 | Job | Matrice | Contrôles |
 |---|---|---|
 | Git Core | Ubuntu et macOS | Versions Bash/Git, syntaxe Bash, tests de régression Git Core sur dépôts temporaires |
-| Manifestes | Python 3.11 et 3.13 sur Ubuntu ; Python 3.11 sur macOS | Parse JSON des manifestes et schémas, compilation Python, tests unitaires du lecteur de manifestes |
+| Manifestes et catalogue de validations | Python 3.11 et 3.13 sur Ubuntu ; Python 3.11 sur macOS | Parse JSON des manifestes et schémas, compilation Python, tests unitaires des lecteurs de manifestes et de catalogues |
 
 Les commandes de référence sont :
 
@@ -27,8 +27,9 @@ bash ./tests/test_git_core.sh
 python -m json.tool .blobora-environment.json
 python -m json.tool schemas/git-core-request.schema.json
 python -m json.tool schemas/git-core-response.schema.json
-python -m py_compile tools/environment_manifest.py tests/test_environment_manifest.py
+python -m py_compile tools/environment_manifest.py tools/validation_catalog.py tests/test_environment_manifest.py tests/test_validation_catalog.py
 python -m unittest discover -s tests -p 'test_environment_manifest.py' -v
+python -m unittest discover -s tests -p 'test_validation_catalog.py' -v
 ```
 
 ## Sécurité et coût
