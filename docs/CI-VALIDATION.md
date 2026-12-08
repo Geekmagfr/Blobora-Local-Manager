@@ -10,7 +10,7 @@ La CI vérifie les contrôles déterministes du gestionnaire sur des runners Git
 - Les pushes sur les branches déclenchent les tests applicatifs uniquement pour les familles de fichiers exécutables, de configuration, de schéma, de test ou de workflow.
 - Déclenchement manuel via `workflow_dispatch`.
 
-Le job de qualification distingue les fichiers Markdown des autres changements. Une PR exclusivement documentaire lance le contrôle léger des liens locaux et des clôtures de blocs Markdown ; les jobs Bash/macOS et Python sont ignorés. Une PR mixte lance les deux familles de contrôles. Les filtres de déclenchement des pushes restent limités aux fichiers qui justifient les tests applicatifs.
+Le job de qualification distingue trois familles : application, documentation/outillage documentaire et workflows GitHub Actions. Une PR exclusivement documentaire lance le contrôle léger des liens locaux, des clôtures de blocs Markdown et compile le vérificateur documentaire ; les jobs Bash/macOS et Python sont ignorés. Une modification limitée aux workflows déclenche une analyse syntaxique YAML dédiée, sans lancer la matrice applicative. Une PR mixte lance toutes les familles pertinentes. Les filtres de déclenchement des pushes restent limités aux fichiers qui justifient les tests applicatifs.
 
 ## Contrôles exécutés
 

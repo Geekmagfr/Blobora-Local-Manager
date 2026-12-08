@@ -32,6 +32,7 @@ jobs:
     outputs:
       app_changed: ${{ steps.classify.outputs.app_changed }}
       docs_changed: ${{ steps.classify.outputs.docs_changed }}
+      workflow_changed: ${{ steps.classify.outputs.workflow_changed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,17 +55,25 @@ jobs:
           fi
           app=false
           docs=false
+          workflow=false
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
-            if [[ "$file" == *.md ]]; then
-              docs=true
-            else
-              app=true
-            fi
+            case "$file" in
+              *.md|tools/check_markdown_links.py|docs/*.png|docs/*.jpg|docs/*.jpeg|docs/*.webp|docs/*.svg)
+                docs=true
+                ;;
+              .github/workflows/*.yml|.github/workflows/*.yaml)
+                workflow=true
+                ;;
+              *)
+                app=true
+                ;;
+            esac
           done <<< "$files"
           if [[ -z "$files" ]]; then app=true; fi
           echo "app_changed=$app" >> "$GITHUB_OUTPUT"
           echo "docs_changed=$docs" >> "$GITHUB_OUTPUT"
+          echo "workflow_changed=$workflow" >> "$GITHUB_OUTPUT"
 
   documentation:
     name: Contrôles documentaires légers
@@ -83,6 +92,22 @@ jobs:
         run: |
           python3 -m py_compile tools/check_markdown_links.py
           python3 tools/check_markdown_links.py "$BASE_SHA" "$HEAD_SHA"
+
+  workflow-validation:
+    name: Validation syntaxique des workflows
+    needs: changes
+    if: needs.changes.outputs.workflow_changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyser les fichiers YAML des workflows GitHub Actions
+        shell: bash
+        run: |
+          for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+            [[ -f "$workflow" ]] || continue
+            ruby -e 'require "yaml"; YAML.parse_file(ARGV.fetch(0))' "$workflow"
+          done
 
   git-core-tests:
     needs: changes
