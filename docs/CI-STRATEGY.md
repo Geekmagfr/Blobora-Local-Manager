@@ -12,7 +12,8 @@ Avant chaque PR, qualifier les fichiers et risques réellement modifiés :
 
 | Nature du changement | Contrôles automatisés attendus | Revue humaine |
 |---|---|---|
-| Texte / Markdown simple | syntaxe, liens et ancres internes, références locales | relecture selon le contexte |
+| Texte / Markdown simple et outillage documentaire dédié | syntaxe, liens et ancres internes, références locales, compilation du vérificateur documentaire | relecture selon le contexte |
+| Workflow GitHub Actions | analyse syntaxique YAML des workflows ; contrôles applicatifs seulement si le changement touche aussi l'application | revue des déclencheurs, permissions, secrets et conditions |
 | Site ou documentation générée | contrôles précédents, build strict et avertissements pertinents | rendu si celui-ci change |
 | Exemples de code / commandes | contrôles documentaires et exécution ciblée des exemples sûrs | pertinence et sûreté des exemples |
 | JSON, YAML, manifestes, schémas, configuration | parseur, schéma et cohérence avec les contrats réels | changements de contrat ou de comportement |
@@ -20,7 +21,7 @@ Avant chaque PR, qualifier les fichiers et risques réellement modifiés :
 | Code ou configuration exécutable | syntaxe, lint, analyse, tests et build pertinents | revue technique |
 | PR mixte | contrôles documentaires et techniques correspondant aux fichiers et risques | revue technique et documentaire |
 
-Une PR exclusivement rédactionnelle ne déclenche pas automatiquement la compilation, les tests applicatifs, les tests d'intégration ou les matrices de plateformes. Une documentation contenant un contrat machine-readable, un exemple exécutable ou une configuration reste soumise aux contrôles ciblés correspondants.
+Une PR exclusivement rédactionnelle ne déclenche pas automatiquement la compilation, les tests applicatifs, les tests d'intégration ou les matrices de plateformes. Le vérificateur documentaire lui-même est traité comme un outil de documentation : sa syntaxe est compilée et il est exécuté sur les fichiers concernés. Les modifications limitées aux workflows GitHub Actions déclenchent une analyse syntaxique YAML dédiée, sans lancer les matrices applicatives. Une documentation contenant un contrat machine-readable, un exemple exécutable ou une configuration applicative reste soumise aux contrôles ciblés correspondants.
 
 ## 3. Principes de sélection
 
