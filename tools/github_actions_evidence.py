@@ -109,8 +109,9 @@ def _job_status(jobs):
         return "passed"
     if all(value == "skipped" for value in conclusions):
         return "skipped"
-    if all(value in ("success", "skipped", "neutral") for value in conclusions):
-        return "skipped" if "skipped" in conclusions else "passed"
+    if all(value in ("success", "skipped") for value in conclusions) and "skipped" in conclusions:
+        return "skipped"
+    # neutral, cancelled et toute conclusion inconnue ne sont jamais des succès.
     return "unknown"
 
 
