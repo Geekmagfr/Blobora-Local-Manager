@@ -39,7 +39,9 @@ python -m unittest discover -s tests -p 'test_github_actions_evidence.py' -v
 - Les jobs ont un délai maximal explicite et les exécutions obsolètes d'une même branche peuvent être annulées.
 - Les tests Git utilisent des dépôts temporaires et ne nécessitent pas d'accès réseau.
 - Les tests de manifestes utilisent la bibliothèque standard Python ; aucun paquet tiers n'est installé.
-- Les moteurs de conteneurs et outils listés dans les manifestes ne sont jamais installés ni exécutés par cette CI.
+- Les moteurs de conteneurs et outils listés dans les manifestes ne sont jamais installés ni exécutés par cette CI. Les tests du collecteur GitHub Actions utilisent un client HTTP simulé : aucun accès réseau ni jeton n'est requis.
+
+Le fonctionnement et les états de la collecte réelle sont décrits dans [docs/GITHUB-ACTIONS-EVIDENCE.md](GITHUB-ACTIONS-EVIDENCE.md).
 
 ## Limites et validations manuelles
 
