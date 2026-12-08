@@ -119,6 +119,9 @@ class ValidationCatalogTests(unittest.TestCase):
             catalog, errors, unused = MODULE.load_catalog(root)
             self.assertEqual([], errors)
             self.assertIsNotNone(catalog)
+            # Force les deux contrôles dans le périmètre de la plateforme du test.
+            catalog["checks"][0]["platforms"] = ["all"]
+            catalog["checks"][1]["platforms"] = ["all"]
             # La fonction d'affichage n'émet que des états de preuve manquante/manuelle.
             from io import StringIO
             import contextlib
