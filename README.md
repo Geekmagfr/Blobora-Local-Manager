@@ -7,6 +7,7 @@ Gestionnaire local de l'environnement de travail de l'écosystème Blobora.
 - Centraliser le clonage, le contrôle et la mise à jour des dépôts Blobora.
 - Préparer un environnement local cohérent pour le développement et les traitements déportés.
 - Lire les manifestes d'environnement des projets et diagnostiquer leurs prérequis.
+- Lire les catalogues déclaratifs de validations sans exécuter les contrôles déclarés.
 - Fournir des diagnostics lisibles sans installer ni exécuter de commandes déclarées par les projets.
 
 ## Prérequis
@@ -63,7 +64,9 @@ Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. 
 - Aucun \`reset --hard\`, nettoyage forcé ou écrasement de modifications locales.
 - Une mise à jour est ignorée si le dépôt contient des modifications non commitées.
 - Les mises à jour utilisent \`git merge --ff-only\` : aucune fusion automatique avec création de commit.
-- Les manifestes sont des données non fiables : aucune commande, script, URL ou installateur qu'ils contiennent n'est exécuté.
+- Les manifestes et catalogues sont des données non fiables : aucune commande, script, URL ou installateur qu'ils contiennent n'est exécuté.
+- Les références GitHub Actions sont affichées comme localisateurs ; aucun résultat n'est inféré et aucune preuve CI n'est collectée à ce stade.
+- Une validation manuelle reste explicitement marquée comme requise.
 - Les sondes de version proviennent d'un registre interne fermé.
 - Les chemins de fichiers déclarés sont vérifiés pour rester dans la racine du dépôt.
 - Aucune installation automatique n'est proposée.
@@ -97,6 +100,14 @@ python3 -m unittest discover -s tests -p 'test_environment_manifest.py'
 \`\`\`
 
 Voir [la documentation G3](docs/G3-ENVIRONMENT-DIAGNOSTICS.md) pour le périmètre et les limites.
+
+## Tests du catalogue de validations
+
+```bash
+python3 -m unittest discover -s tests -p 'test_validation_catalog.py'
+```
+
+Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et les limites de collecte des preuves.
 
 ## Architecture
 
