@@ -166,20 +166,20 @@ class EvidenceCollectorTests(unittest.TestCase):
 
     def test_runs_are_paginated_until_a_short_page(self):
         first_page = [dict(self.run, id=1000 + index, head_sha="b" * 40) for index in range(100)]
-        second_page = [self.run]
-        third_page = []
+        second_page = [dict(self.run, id=2000 + index, head_sha="b" * 40) for index in range(99)]
+        second_page.append(self.run)
         calls = []
 
         def fake(path):
             calls.append(path)
+            if "/jobs?" in path:
+                return {"jobs": [{"name": "Unit tests", "status": "completed", "conclusion": "success"}]}
             if path.endswith("page=1"):
                 return {"workflow_runs": first_page}
             if path.endswith("page=2"):
                 return {"workflow_runs": second_page}
             if path.endswith("page=3"):
                 return {"workflow_runs": []}
-            if "/jobs?" in path:
-                return {"jobs": [{"name": "Unit tests", "status": "completed", "conclusion": "success"}]}
             raise AssertionError("Unexpected API route: " + path)
 
         result = MODULE.collect_catalog_evidence("example/project", self.sha, self.catalog, get_json=fake)
