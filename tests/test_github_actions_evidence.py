@@ -158,8 +158,10 @@ class EvidenceCollectorTests(unittest.TestCase):
         self.assertEqual({}, result)
 
     def test_repository_slug_supports_https_and_ssh(self):
-        self.assertEqual("owner/repo", MODULE.REPOSITORY.match("owner/repo.git").group(1) + "/" +
-                         MODULE.REPOSITORY.match("owner/repo.git").group(2))
+        self.assertEqual("owner/repo", MODULE.parse_repository_slug("https://github.com/owner/repo.git"))
+        self.assertEqual("owner/repo", MODULE.parse_repository_slug("git@github.com:owner/repo.git"))
+        with self.assertRaises(MODULE.EvidenceError):
+            MODULE.parse_repository_slug("https://example.com/owner/repo.git")
         self.assertEqual(".github/workflows/ci.yml", MODULE.workflow_path(self.run))
 
 
