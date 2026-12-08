@@ -7,7 +7,7 @@ Gestionnaire local de l'environnement de travail de l'écosystème Blobora.
 - Centraliser le clonage, le contrôle et la mise à jour des dépôts Blobora.
 - Préparer un environnement local cohérent pour le développement et les traitements déportés.
 - Lire les manifestes d'environnement des projets et diagnostiquer leurs prérequis.
-- Lire les catalogues déclaratifs de validations sans exécuter les contrôles déclarés.
+- Lire les catalogues déclaratifs de validations et collecter les preuves GitHub Actions du HEAD exact, sans exécuter les contrôles déclarés.
 - Fournir des diagnostics lisibles sans installer ni exécuter de commandes déclarées par les projets.
 
 ## Prérequis
@@ -65,7 +65,8 @@ Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. 
 - Une mise à jour est ignorée si le dépôt contient des modifications non commitées.
 - Les mises à jour utilisent \`git merge --ff-only\` : aucune fusion automatique avec création de commit.
 - Les manifestes et catalogues sont des données non fiables : aucune commande, script, URL ou installateur qu'ils contiennent n'est exécuté.
-- Les références GitHub Actions sont affichées comme localisateurs ; aucun résultat n'est inféré et aucune preuve CI n'est collectée à ce stade.
+- Les résultats GitHub Actions sont rapprochés du SHA local exact, du workflow et du nom exact du job ; une preuve absente ou inaccessible n'est jamais assimilée à un succès.
+- La collecte API est en lecture seule et facultative ; les dépôts publics fonctionnent sans jeton, les dépôts privés peuvent utiliser GH_TOKEN ou GITHUB_TOKEN.
 - Une validation manuelle reste explicitement marquée comme requise.
 - Les sondes de version proviennent d'un registre interne fermé.
 - Les chemins de fichiers déclarés sont vérifiés pour rester dans la racine du dépôt.
@@ -107,7 +108,7 @@ Voir [la documentation G3](docs/G3-ENVIRONMENT-DIAGNOSTICS.md) pour le périmèt
 python3 -m unittest discover -s tests -p 'test_validation_catalog.py'
 ```
 
-Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et les limites de collecte des preuves.
+Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et [docs/GITHUB-ACTIONS-EVIDENCE.md](docs/GITHUB-ACTIONS-EVIDENCE.md) pour la collecte des preuves. Les tests du collecteur sont lancés avec `python3 -m unittest discover -s tests -p 'test_github_actions_evidence.py'`.
 
 ## Architecture
 
@@ -117,7 +118,8 @@ Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pr
 - \`lib/repositories.sh\` : adaptateur CLI ; parcourt le catalogue et présente les résultats de Git Core.
 - \`lib/environment.sh\` : diagnostic du système et orchestration des manifestes et catalogues.
 - \`tools/environment_manifest.py\` : lecteur sûr des manifestes d'environnement v1.
-- \`tools/validation_catalog.py\` : lecteur strict du catalogue de validations CI-03 v1.
+- \`tools/validation_catalog.py\` : lecteur strict du catalogue CI-03 et présentation des preuves.
+- \`tools/github_actions_evidence.py\` : collecteur GitHub Actions en lecture seule, lié au HEAD local exact.
 - \`tools/environment_manifest.py\` : lecteur et contrôleur sûr des manifestes v1.
 - \`config/repositories.conf\` : catalogue des dépôts gérés.
 

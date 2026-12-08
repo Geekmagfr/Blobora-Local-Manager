@@ -146,25 +146,43 @@ def current_platform():
     return "unknown"
 
 
-def display_catalog(catalog, platform):
-    """Affiche les déclarations sans prétendre avoir exécuté ni vérifié les contrôles."""
+def display_catalog(catalog, platform, evidence=None):
+    """Affiche les états normalisés sans inférer de preuve absente."""
+    labels = {
+        "passed": "PASSED",
+        "failed": "FAILED",
+        "skipped": "SKIPPED",
+        "not_applicable": "NOT APPLICABLE",
+        "manual_required": "MANUAL REQUIRED",
+        "pending": "EN COURS",
+        "not_collected": "PREUVE NON COLLECTÉE",
+        "unknown": "ÉTAT INCONNU",
+    }
     print("  Catalogue valide — " + catalog["project"])
     checks = catalog["checks"]
     print("  Contrôles déclarés : %d" % len(checks))
     for check in checks:
         if "all" not in check["platforms"] and platform not in check["platforms"]:
-            status = "HORS PLATEFORME"
+            status = "not_applicable"
         elif check["execution"]["mode"] == "manual":
-            status = "MANUAL REQUIRED"
+            status = "manual_required"
+        elif evidence is not None:
+            status = evidence.get(check["id"], {}).get("status", "not_collected")
         else:
-            status = "PREUVE NON COLLECTÉE"
+            status = "not_collected"
         print("  [%s] %s — %s (%s)" % (
-            status, check["name"], check["id"], check["level"]
+            labels.get(status, labels["unknown"]), check["name"], check["id"], check["level"]
         ))
         if check["execution"]["mode"] == "github_actions":
             print("      Référence : %s / %s" % (
                 check["execution"]["workflow_file"], check["execution"]["job_name"]
             ))
+            detail = (evidence or {}).get(check["id"], {}).get("detail")
+            if detail:
+                print("      Preuve : " + detail)
+            run_url = (evidence or {}).get(check["id"], {}).get("run_url")
+            if run_url:
+                print("      Run : " + run_url)
 
 
 def main():
@@ -172,6 +190,10 @@ def main():
         description="Lecture non exécutable d'un catalogue de validations Blobora."
     )
     parser.add_argument("--repo-root", required=True)
+    parser.add_argument(
+        "--collect-evidence", action="store_true",
+        help="Collecte en lecture seule les preuves GitHub Actions du HEAD local."
+    )
     args = parser.parse_args()
     catalog, errors, path = load_catalog(args.repo_root)
     if not os.path.exists(path) and not errors:
@@ -183,7 +205,21 @@ def main():
             print("    - " + error)
         return 2
     print("  Fichier : " + CATALOG_NAME)
-    display_catalog(catalog, current_platform())
+    evidence = None
+    if args.collect_evidence and any(
+        check.get("execution", {}).get("mode") == "github_actions"
+        for check in catalog.get("checks", [])
+    ):
+        try:
+            from github_actions_evidence import collect_for_repository
+            sha, evidence = collect_for_repository(args.repo_root, catalog)
+            print("  Commit analysé : " + sha)
+        except Exception as error:
+            # La collecte est facultative : une panne réseau/auth ne rend pas
+            # le catalogue invalide et ne peut jamais être assimilée à un succès.
+            print("  [INFO] Preuves GitHub Actions indisponibles : " + str(error))
+            evidence = {}
+    display_catalog(catalog, current_platform(), evidence)
     return 0
 
 
