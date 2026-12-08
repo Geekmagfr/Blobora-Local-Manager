@@ -1,22 +1,24 @@
 # Feuille de route — Blobora Git Core
 
-**Statut :** G0, G1 et G2 sont fusionnées dans `main`. G3 ajoute le diagnostic local et la lecture sûre des manifestes d'environnement.
+**Progression :** ☑ G0 · ☑ G1 · ☑ G2 · ☑ G3 · ☑ G4 · ◐ G5 · ☐ G6 · ☐ G7 · ☐ G8
 
-| Étape | Objectif | Résultat attendu | Dépendances |
-|---|---|---|---|
-| G0 | Stabiliser le contrat | Contrat JSON v1, opérations, résultats, codes d'erreur, schémas et règles de sécurité documentés | A0 existant — fusionné |
-| G1 | Découpler Local Manager | Première bibliothèque Git Core sans dépendance UI ; adaptateur CLI séparé ; résultats internes alignés sémantiquement sur G0 | G0 — fusionné |
-| G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 — fusionné |
-| G3 | Diagnostic local | Version Git, capacités, racines, permissions, état des dépôts et inventaire des besoins déclarés | A1 + manifeste du template |
-| G4 | Préparer l'adaptateur Portal | Contrat PHP natif, configuration serveur, racines autorisées, permissions, audit, verrous et tests de sécurité spécifiés | G0–G3 — spécification livrée (PR #8) |
-| G5 | Module Portal en lecture | Liste, état, diagnostic, historique et différences bornées | G4 livré + noyau Portal 1.26.0 — en cours (GIT-01A) |
-| G6 | Écritures contrôlées | Clone, fetch et fast-forward avec confirmation, permissions et audit | G5 |
-| G7 | Fournisseurs distants | API GitHub/GitLab isolées et credentials à privilèges minimaux | G5 |
-| G8 | Évaluer un moteur commun | Décider, sur preuves, si un exécutable autonome JSON vaut mieux que deux adaptateurs natifs | G2 + G5 |
+**Statut :** G0 à G4 sont livrées et fusionnées dans `main`. G5 est en cours dans `Geekmagfr/Blobora-Portal` : GIT-01A est fusionnée (PR #95) ; GIT-01B est la prochaine tranche.
+
+| État | Étape | Objectif | Résultat attendu | Dépendances |
+|---|---|---|---|---|
+| ☑ | G0 | Stabiliser le contrat | Contrat JSON v1, opérations, résultats, codes d'erreur, schémas et règles de sécurité documentés | A0 existant — fusionné |
+| ☑ | G1 | Découpler Local Manager | Première bibliothèque Git Core sans dépendance UI ; adaptateur CLI séparé ; résultats internes alignés sémantiquement sur G0 | G0 — fusionné |
+| ☑ | G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 — fusionné |
+| ☑ | G3 | Diagnostic local | Version Git, capacités, racines, permissions, état des dépôts et inventaire des besoins déclarés | A1 + manifeste du template |
+| ☑ | G4 | Préparer l'adaptateur Portal | Contrat PHP natif, configuration serveur, racines autorisées, permissions, audit, verrous et tests de sécurité spécifiés | G0–G3 — spécification livrée (PR #8) |
+| ◐ | G5 | Module Portal en lecture | Liste, état, diagnostic, historique et différences bornées | G4 livré + noyau Portal 1.26.0 — en cours (GIT-01A) |
+| ☐ | G6 | Écritures contrôlées | Clone, fetch et fast-forward avec confirmation, permissions et audit | G5 |
+| ☐ | G7 | Fournisseurs distants | API GitHub/GitLab isolées et credentials à privilèges minimaux | G5 |
+| ☐ | G8 | Évaluer un moteur commun | Décider, sur preuves, si un exécutable autonome JSON vaut mieux que deux adaptateurs natifs | G2 + G5 |
 
 ## G4 — Périmètre Portal
 
-**Statut :** spécification préparatoire terminée et fusionnée dans la PR #8. L'implémentation du module est suivie dans `Geekmagfr/Blobora-Portal`, roadmap `modules/git/ROADMAP.md` (GIT-01).
+**Statut :** spécification préparatoire terminée et fusionnée dans la PR #8. Le prérequis de restriction des environnements est désormais appliqué par le noyau Portal (ADR 0045, noyau 1.26.0). L'implémentation du module est suivie dans `Geekmagfr/Blobora-Portal`, roadmap `modules/git/ROADMAP.md` (GIT-01). GIT-01A est livrée et fusionnée (PR #95) ; GIT-01B reste à réaliser.
 
 G4 définit un adaptateur PHP natif qui exécute Git sur le serveur Portal avec des arguments séparés. Il ne dépend pas du Local Manager Bash et ne crée pas de service HTTP ou de démon. G5 sera strictement en lecture seule ; fetch, clone et fast-forward sont reportés à G6. Le module est réservé aux environnements hors production via le manifeste Portal, filtré par le noyau.
 
