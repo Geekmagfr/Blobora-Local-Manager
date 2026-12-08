@@ -14,23 +14,8 @@ on:
       - ".blobora-environment.json"
       - ".blobora-validation.json"
       - ".github/workflows/**"
-      - "README.md"
-      - "docs/**"
       - ".gitignore"
   pull_request:
-    paths:
-      - "blobora.sh"
-      - "lib/**"
-      - "tools/**"
-      - "tests/**"
-      - "schemas/**"
-      - "config/**"
-      - ".blobora-environment.json"
-      - ".blobora-validation.json"
-      - ".github/workflows/**"
-      - "README.md"
-      - "docs/**"
-      - ".gitignore"
   workflow_dispatch:
 
 permissions:
@@ -41,7 +26,65 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Qualification des changements
+    runs-on: ubuntu-latest
+    outputs:
+      app_changed: ${{ steps.classify.outputs.app_changed }}
+      docs_changed: ${{ steps.classify.outputs.docs_changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: classify
+        name: Distinguer documentation et changements applicatifs
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          fi
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            files="$(git ls-files)"
+          else
+            files="$(git diff --name-only "$base" "$head")"
+          fi
+          app=false
+          docs=false
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            if [[ "$file" == *.md ]]; then
+              docs=true
+            else
+              app=true
+            fi
+          done <<< "$files"
+          if [[ -z "$files" ]]; then app=true; fi
+          echo "app_changed=$app" >> "$GITHUB_OUTPUT"
+          echo "docs_changed=$docs" >> "$GITHUB_OUTPUT"
+
+  documentation:
+    name: Contrôles documentaires légers
+    needs: changes
+    if: needs.changes.outputs.docs_changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Vérifier les liens locaux et les blocs Markdown
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/check_markdown_links.py "$BASE_SHA" "$HEAD_SHA"
+
   git-core-tests:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
     name: Git Core / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -66,6 +109,8 @@ jobs:
         run: bash ./tests/test_apple_container.sh
 
   environment-manifest-tests:
+    needs: changes
+    if: needs.changes.outputs.app_changed == 'true'
     name: Manifest tests / Python ${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
