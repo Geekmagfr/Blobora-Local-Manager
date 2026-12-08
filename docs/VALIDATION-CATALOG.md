@@ -4,7 +4,7 @@
 
 Blobora Local Manager reconnaît le fichier facultatif `.blobora-validation.json` à la racine d'un dépôt. Il applique le contrat CI-03 v1 défini par le dépôt Blobora Project Template.
 
-La lecture est indépendante du manifeste d'environnement `.blobora-environment.json`. Un projet peut déclarer ses besoins techniques sans déclarer de contrôles, et inversement.
+La lecture est indépendante du manifeste d'environnement `.blobora-environment.json`. Un projet peut déclarer ses besoins techniques sans déclarer de contrôles, et inversement. Le catalogue est facultatif et son format est défini par CI-03 dans `Blobora-Project-Template`.
 
 ## Comportement actuel
 
