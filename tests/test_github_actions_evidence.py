@@ -87,6 +87,15 @@ class EvidenceCollectorTests(unittest.TestCase):
         })
         self.assertEqual("skipped", result["unit-tests"]["status"])
 
+    def test_neutral_conclusion_is_unknown_not_passed(self):
+        result, unused = self.collector({
+            self.runs_path(): {"workflow_runs": [self.run]},
+            self.jobs_path(): {"jobs": [{
+                "name": "Unit tests", "status": "completed", "conclusion": "neutral"
+            }]},
+        })
+        self.assertEqual("unknown", result["unit-tests"]["status"])
+
     def test_running_job_is_pending(self):
         result, unused = self.collector({
             self.runs_path(): {"workflow_runs": [self.run]},
