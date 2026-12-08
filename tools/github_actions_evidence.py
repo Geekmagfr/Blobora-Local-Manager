@@ -22,6 +22,21 @@ class EvidenceError(Exception):
     """Erreur de collecte sans divulgation de jeton."""
 
 
+def parse_repository_slug(remote):
+    """Valide et normalise un remote HTTPS ou SSH de github.com."""
+    if remote.startswith("git@github.com:"):
+        remote = remote[len("git@github.com:"):]
+    else:
+        parsed = urllib.parse.urlparse(remote)
+        if parsed.scheme != "https" or parsed.hostname != "github.com":
+            raise EvidenceError("remote origin non hébergé sur github.com")
+        remote = parsed.path.lstrip("/")
+    match = REPOSITORY.match(remote.rstrip("/"))
+    if not match:
+        raise EvidenceError("format du remote GitHub non reconnu")
+    return match.group(1) + "/" + match.group(2)
+
+
 def repository_slug(repo_root):
     """Déduit owner/repo depuis origin, sans shell ni commande du catalogue."""
     result = subprocess.run(
@@ -31,19 +46,7 @@ def repository_slug(repo_root):
     )
     if result.returncode != 0:
         raise EvidenceError("remote Git origin indisponible")
-    remote = result.stdout.strip()
-    if remote.startswith("git@github.com:"):
-        remote = remote[len("git@github.com:"):]
-    else:
-        parsed = urllib.parse.urlparse(remote)
-        if parsed.scheme != "https" or parsed.hostname != "github.com":
-            raise EvidenceError("remote origin non hébergé sur github.com")
-        remote = parsed.path.lstrip("/")
-    remote = remote.rstrip("/")
-    match = REPOSITORY.match(remote)
-    if not match:
-        raise EvidenceError("format du remote GitHub non reconnu")
-    return match.group(1) + "/" + match.group(2)
+    return parse_repository_slug(result.stdout.strip())
 
 
 def local_head_sha(repo_root):
@@ -184,7 +187,7 @@ def collect_catalog_evidence(repo, sha, catalog, token=None, get_json=None):
                 "run_id": run_id,
                 "run_url": run.get("html_url", ""),
             }
-    except (EvidenceError, KeyError, TypeError, AttributeError) as error:
+    except (EvidenceError, KeyError, TypeError, ValueError, AttributeError) as error:
         message = str(error) if isinstance(error, EvidenceError) else "Réponse GitHub Actions mal formée"
         for check in checks:
             results[check["id"]] = {"status": "not_collected", "detail": message}
