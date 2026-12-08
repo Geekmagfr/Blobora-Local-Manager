@@ -6,11 +6,11 @@ La CI vérifie les contrôles déterministes du gestionnaire sur des runners Git
 
 ## Déclencheurs et périmètre
 
-- Chaque pull request qui modifie le code, les tests, les schémas, la configuration, les manifestes, la documentation ou les workflows concernés.
-- Les pushes sur les branches, limités aux mêmes familles de fichiers.
+- Toutes les pull requests sont qualifiées dans le workflow ; cela permet de conserver un contrôle documentaire visible sans déclencher la matrice applicative pour un changement Markdown seul.
+- Les pushes sur les branches déclenchent les tests applicatifs uniquement pour les familles de fichiers exécutables, de configuration, de schéma, de test ou de workflow.
 - Déclenchement manuel via `workflow_dispatch`.
 
-Les filtres de chemins sont maintenus dans `.github/workflows/git-core-tests.yml`. Toute nouvelle famille de fichiers qui influence les contrôles doit être ajoutée aux filtres dans la même PR.
+Le job de qualification distingue les fichiers Markdown des autres changements. Une PR exclusivement documentaire lance le contrôle léger des liens locaux et des clôtures de blocs Markdown ; les jobs Bash/macOS et Python sont ignorés. Une PR mixte lance les deux familles de contrôles. Les filtres de déclenchement des pushes restent limités aux fichiers qui justifient les tests applicatifs.
 
 ## Contrôles exécutés
 
