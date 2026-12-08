@@ -110,6 +110,10 @@ python3 -m unittest discover -s tests -p 'test_validation_catalog.py'
 
 Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et [docs/GITHUB-ACTIONS-EVIDENCE.md](docs/GITHUB-ACTIONS-EVIDENCE.md) pour la collecte des preuves. Les tests du collecteur sont lancés avec `python3 -m unittest discover -s tests -p 'test_github_actions_evidence.py'`.
 
+## Instances locales Blobora Portal
+
+La gestion des instances Portal locales est spécifiée dans [CONTAINER-03](docs/CONTAINER-03-LOCAL-INSTANCES.md). Cette architecture prévoit un contrat CLI JSON versionné entre Local Manager et les providers du dépôt Portal, des données isolées par instance, ainsi que des sauvegardes/restaurations cohérentes. Le découpage distingue le contrat, le cycle de vie, les sauvegardes et la validation croisée ; la spécification ne signifie pas que ces commandes sont déjà implémentées.
+
 ## Architecture
 
 - \`blobora.sh\` : point d'entrée et menus.
