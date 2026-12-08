@@ -69,18 +69,25 @@ def validate_catalog(data):
         for field in ("name", "description"):
             if not isinstance(check.get(field), str) or not check.get(field, "").strip():
                 errors.append(prefix + " : " + field + " doit être une chaîne non vide.")
-        if check.get("category") not in CATEGORIES:
+        category = check.get("category")
+        if not isinstance(category, str) or category not in CATEGORIES:
             errors.append(prefix + " : catégorie invalide.")
-        if check.get("level") not in LEVELS:
+        level = check.get("level")
+        if not isinstance(level, str) or level not in LEVELS:
             errors.append(prefix + " : niveau invalide.")
-        if check.get("gate") not in GATES:
+        gate = check.get("gate")
+        if not isinstance(gate, str) or gate not in GATES:
             errors.append(prefix + " : gate invalide.")
         if not isinstance(check.get("required"), bool):
             errors.append(prefix + " : required doit être booléen.")
         platforms = check.get("platforms")
-        if (not isinstance(platforms, list) or not platforms
-                or any(not isinstance(value, str) or value not in PLATFORMS for value in platforms)
-                or len(platforms) != len(set(platforms)) if isinstance(platforms, list) else True):
+        platforms_valid = (
+            isinstance(platforms, list)
+            and bool(platforms)
+            and all(isinstance(value, str) and value in PLATFORMS for value in platforms)
+            and len(platforms) == len(set(platforms))
+        )
+        if not platforms_valid:
             errors.append(prefix + " : plateformes invalides ou dupliquées.")
 
         execution = check.get("execution")
