@@ -1,0 +1,81 @@
+# LC1 — Diagnostic et maintenance Apple Container
+
+## Périmètre
+
+LC1 ajoute deux actions au menu **Outils** de Blobora Local Manager :
+
+- Diagnostic Apple Container : compatibilité, version, état du service et test fonctionnel temporaire.
+- Mise à jour Apple Container : arrêt contrôlé, script de mise à jour, redémarrage et vérification.
+
+Apple Container reste facultatif et réservé à macOS. Docker n'est ni détecté, ni modifié, ni requis par ces actions.
+
+## Compatibilité
+
+Le projet Apple Container indique que l'outil nécessite un Mac avec Apple silicon et vise macOS 26 ou ultérieur. Sa documentation technique mentionne que macOS 15 peut fonctionner avec des limitations, sans constituer la plateforme officiellement prise en charge.
+
+Le diagnostic distingue donc :
+
+- Apple silicon + macOS 26 ou ultérieur : prérequis documentés.
+- Apple silicon + version antérieure : compatibilité limitée / non prise en charge.
+- Architecture autre qu'Apple silicon : non prise en charge.
+- Version ou architecture inconnue : indéterminée, jamais considérée compatible par défaut.
+
+Le verdict de compatibilité est indépendant de l'état réel du service.
+
+Références :
+- [Apple Container — README et prérequis](https://github.com/apple/container#requirements)
+- [Apple Container — Technical overview, limitations macOS 15](https://github.com/apple/container/blob/main/docs/technical-overview.md)
+
+## Diagnostic
+
+Sur macOS, l'outil affiche les sorties réelles de `uname -m` et `sw_vers`, puis contrôle :
+
+1. La présence de la commande `container`.
+2. Sa version CLI (`container --version`) et les versions des composants.
+3. L'état du service (`container system status`).
+4. Un test réel facultatif, lancé uniquement après confirmation explicite.
+
+Le test exécute :
+
+```bash
+container run --rm alpine:latest /bin/echo BLOBORA_APPLE_CONTAINER_OK
+```
+
+L'image peut être téléchargée si elle n'est pas déjà présente. L'interface prévient l'utilisateur avant le lancement. L'option `--rm` demande la suppression du conteneur temporaire après son arrêt. Aucun conteneur existant n'est arrêté ou supprimé par le diagnostic.
+
+États du diagnostic :
+
+- Non applicable : hors macOS.
+- Non installé : commande absente.
+- Installé mais indisponible : contrôle du service en échec.
+- Opérationnel : service disponible et test fonctionnel réussi.
+- Dégradé : test fonctionnel en échec.
+- Non vérifié : test refusé ou impossible.
+
+## Mise à jour
+
+Le chemin par défaut est `/usr/local/bin/update-container.sh`. Il peut être surchargé par `BLOBORA_CONTAINER_UPDATE_SCRIPT`, mais le fichier doit exister et être exécutable.
+
+Après confirmation explicite, l'ordre est :
+
+```bash
+container system stop
+/usr/local/bin/update-container.sh
+container system start
+container system status
+container system version
+```
+
+Le redémarrage du service après mise à jour suit la procédure officielle Apple. Si l'arrêt échoue, le script de mise à jour n'est pas lancé. Si le script échoue, le service n'est pas redémarré automatiquement : l'erreur est affichée et journalisée afin de laisser l'utilisateur décider de la suite.
+
+Aucune mise à jour n'est lancée automatiquement. L'utilisateur est averti que l'arrêt peut interrompre les conteneurs en cours. Les sorties et codes de retour sont affichés et consignés.
+
+Référence : [Apple Container — Upgrade](https://github.com/apple/container#upgrade-or-downgrade).
+
+## Tests
+
+`tests/test_apple_container.sh` remplace `uname`, `sw_vers`, `container` et le script de mise à jour par des commandes simulées.
+
+La suite couvre les plateformes, architectures et versions, l'absence de CLI, l'indisponibilité du service, les succès/échecs du test fonctionnel, l'absence du script, l'annulation, l'échec de l'arrêt, l'échec de mise à jour et l'ordre exact des commandes.
+
+Aucun test CI ne démarre Apple Container, ne télécharge d'image ou ne met à jour le système hôte.

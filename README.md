@@ -72,6 +72,16 @@ Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. 
 
 La stratégie et le périmètre des contrôles GitHub Actions sont décrits dans [docs/CI-VALIDATION.md](docs/CI-VALIDATION.md). Les validations nécessitant un moteur de conteneurs ou le matériel réel restent distinctes des tests exécutés sur les runners.
 
+## Tests Apple Container simulés
+
+Les commandes Apple Container sont simulées : aucun moteur réel, arrêt de service ou téléchargement d'image n'est requis.
+
+```bash
+bash ./tests/test_apple_container.sh
+```
+
+Voir [la documentation LC1](docs/LC1-APPLE-CONTAINER.md).
+
 ## Tests Git Core
 
 \`\`\`bash

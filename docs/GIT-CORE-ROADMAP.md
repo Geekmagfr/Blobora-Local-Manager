@@ -94,6 +94,8 @@ Les étapes G0–G3 complètent le socle A0 et amorcent A1/A3. G4–G8 sont une 
 
 ## LC1 — Diagnostic et maintenance d'Apple Container
 
+**Statut :** implémentation en cours dans la PR dédiée `feature/lc1-apple-container-diagnostics`.
+
 Cette étape concerne le **menu Outils de `blobora.sh`**. Elle constitue une fonction locale indépendante de Git Core et prépare l'utilisation future d'Apple Container comme moteur alternatif sur macOS. Elle ne met pas encore en œuvre le déploiement d'instances Portal.
 
 ### Informations de compatibilité matérielle et système

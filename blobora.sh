@@ -22,6 +22,7 @@ LOG_DIR="$PROJECT_ROOT/logs"
 . "$PROJECT_ROOT/lib/git_core.sh"
 . "$PROJECT_ROOT/lib/repositories.sh"
 . "$PROJECT_ROOT/lib/environment.sh"
+. "$PROJECT_ROOT/lib/apple_container.sh"
 ui_init
 
 mkdir -p "$LOG_DIR" 2>/dev/null || true
@@ -51,12 +52,16 @@ tools_menu() {
         ui_menu_item "3" tools "Outils de développement (à compléter)"
         ui_menu_item "4" tools "Outils de traitement local (à compléter)"
         ui_menu_item "5" tools "Dépendances spécifiques aux projets (incluses dans le diagnostic)"
+        ui_menu_item "6" tools "Diagnostiquer Apple Container (macOS)"
+        ui_menu_item "7" update "Mettre à jour Apple Container (macOS)"
         ui_menu_item "0" quit "Retour au menu principal"
         ui_prompt
         read -r choice
         case "$choice" in
             0) return ;;
             1|5) environment_diagnostics; pause_menu ;;
+            6) apple_container_diagnostics; pause_menu ;;
+            7) apple_container_update; pause_menu ;;
             2|3|4)
                 print_info "Cette catégorie sera enrichie dans une étape ultérieure."
                 pause_menu

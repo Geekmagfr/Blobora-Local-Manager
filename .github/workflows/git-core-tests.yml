@@ -60,6 +60,8 @@ jobs:
         run: bash -n blobora.sh lib/*.sh tests/*.sh
       - name: Run Git Core regression suite
         run: bash ./tests/test_git_core.sh
+      - name: Run Apple Container simulated tests
+        run: bash ./tests/test_apple_container.sh
 
   environment-manifest-tests:
     name: Manifest tests / Python ${{ matrix.python-version }} / ${{ matrix.os }}

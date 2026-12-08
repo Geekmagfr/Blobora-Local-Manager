@@ -1,0 +1,224 @@
+#!/usr/bin/env bash
+# Diagnostic et maintenance facultative d'Apple Container.
+# Compatible Bash 3.2+. Les commandes réelles ne sont exécutées que sur demande.
+
+APPLE_CONTAINER_UPDATE_SCRIPT="${BLOBORA_CONTAINER_UPDATE_SCRIPT:-/usr/local/bin/update-container.sh}"
+APPLE_CONTAINER_TEST_IMAGE="${BLOBORA_CONTAINER_TEST_IMAGE:-alpine:latest}"
+APPLE_CONTAINER_STATUS="not_checked"
+APPLE_CONTAINER_COMPATIBILITY="unknown"
+
+apple_container_log() {
+    if command -v log_message >/dev/null 2>&1; then
+        log_message "Apple Container: $*"
+    fi
+}
+
+apple_container_compatibility() {
+    local architecture="$1" product_version="$2" major
+    major="${product_version%%.*}"
+
+    case "$architecture" in
+        arm64)
+            case "$major" in
+                ''|*[!0-9]*) APPLE_CONTAINER_COMPATIBILITY="unknown" ;;
+                *)
+                    if [ "$major" -ge 26 ]; then
+                        APPLE_CONTAINER_COMPATIBILITY="supported"
+                    else
+                        APPLE_CONTAINER_COMPATIBILITY="limited"
+                    fi
+                    ;;
+            esac
+            ;;
+        *)
+            APPLE_CONTAINER_COMPATIBILITY="unsupported"
+            ;;
+    esac
+
+    case "$APPLE_CONTAINER_COMPATIBILITY" in
+        supported)
+            print_ok "Compatibilité matérielle et système : Apple silicon / macOS $product_version (prérequis documentés)."
+            ;;
+        limited)
+            print_warn "Compatibilité non prise en charge : Apple Container vise macOS 26 ou ultérieur ; macOS $product_version peut présenter des limitations."
+            ;;
+        unsupported)
+            print_error "Architecture non prise en charge par Apple Container : $architecture (Apple silicon requis)."
+            ;;
+        *)
+            print_warn "Compatibilité matérielle/système indéterminée ; aucune compatibilité n'est présumée."
+            ;;
+    esac
+    apple_container_log "compatibility=$APPLE_CONTAINER_COMPATIBILITY architecture=$architecture macos=$product_version"
+}
+
+apple_container_diagnostics() {
+    local system_name architecture product_version version_output version_rc status_output status_rc answer probe_output probe_rc
+
+    print_section "DIAGNOSTIC APPLE CONTAINER"
+    system_name="$(uname -s 2>/dev/null)"
+    if [ "$system_name" != "Darwin" ]; then
+        APPLE_CONTAINER_STATUS="not_applicable"
+        print_info "Non applicable : Apple Container fonctionne sur macOS uniquement."
+        apple_container_log "diagnostic non_applicable system=$system_name"
+        return 0
+    fi
+
+    printf '\n  Architecture (uname -m) :\n'
+    architecture="$(uname -m 2>/dev/null)"
+    printf '  %s\n' "$architecture"
+    printf '\n  Informations macOS (sw_vers) :\n'
+    sw_vers 2>&1
+    product_version="$(sw_vers -productVersion 2>/dev/null)"
+    apple_container_compatibility "$architecture" "$product_version"
+
+    if ! command -v container >/dev/null 2>&1; then
+        APPLE_CONTAINER_STATUS="not_installed"
+        print_warn "Apple Container n'est pas installé (commande container absente du PATH)."
+        apple_container_log "diagnostic not_installed"
+        return 0
+    fi
+
+    printf '\n  Version de la CLI :\n'
+    version_output="$(container --version 2>&1)"
+    version_rc=$?
+    printf '%s\n' "$version_output"
+    apple_container_log "container --version rc=$version_rc output=$version_output"
+    if [ "$version_rc" -ne 0 ]; then
+        print_warn "La version de la CLI n'a pas pu être déterminée."
+    fi
+
+    printf '\n  Version des composants :\n'
+    container system version 2>&1
+    version_rc=$?
+    apple_container_log "container system version rc=$version_rc"
+
+    printf '\n  État du service :\n'
+    status_output="$(container system status 2>&1)"
+    status_rc=$?
+    printf '%s\n' "$status_output"
+    apple_container_log "container system status rc=$status_rc output=$status_output"
+    if [ "$status_rc" -ne 0 ]; then
+        APPLE_CONTAINER_STATUS="unavailable"
+        print_warn "Apple Container est installé mais son service est indisponible."
+        return 0
+    fi
+
+    print_info "Le service répond. Un test fonctionnel va lancer une image temporaire avec --rm."
+    print_warn "Si l'image n'est pas déjà présente, Apple Container la téléchargera (connexion Internet et espace disque nécessaires)."
+    printf '  Lancer ce test non destructif maintenant ? [o/N] '
+    answer=""
+    if ! read -r answer; then
+        answer=""
+    fi
+    case "$answer" in
+        o|O|oui|OUI|y|Y|yes|YES) ;;
+        *)
+            APPLE_CONTAINER_STATUS="not_verified"
+            print_warn "Test fonctionnel non lancé : fonctionnement non vérifié."
+            apple_container_log "functional_probe skipped"
+            return 0
+            ;;
+    esac
+
+    printf '\n  Test fonctionnel : container run --rm %s /bin/echo BLOBORA_APPLE_CONTAINER_OK\n' "$APPLE_CONTAINER_TEST_IMAGE"
+    probe_output="$(container run --rm "$APPLE_CONTAINER_TEST_IMAGE" /bin/echo BLOBORA_APPLE_CONTAINER_OK 2>&1)"
+    probe_rc=$?
+    printf '%s\n' "$probe_output"
+    apple_container_log "functional_probe rc=$probe_rc output=$probe_output"
+    if [ "$probe_rc" -eq 0 ] && printf '%s' "$probe_output" | grep 'BLOBORA_APPLE_CONTAINER_OK' >/dev/null 2>&1; then
+        APPLE_CONTAINER_STATUS="operational"
+        print_ok "Apple Container est opérationnel : le test réel a réussi."
+    else
+        APPLE_CONTAINER_STATUS="degraded"
+        print_error "Le test fonctionnel Apple Container a échoué."
+    fi
+    apple_container_log "diagnostic status=$APPLE_CONTAINER_STATUS"
+}
+
+apple_container_update() {
+    local answer output command_rc
+
+    print_section "MISE À JOUR APPLE CONTAINER"
+    if [ "$(uname -s 2>/dev/null)" != "Darwin" ]; then
+        print_warn "La mise à jour Apple Container est réservée à macOS."
+        return 1
+    fi
+    if ! command -v container >/dev/null 2>&1; then
+        print_warn "Commande container introuvable : aucune mise à jour possible."
+        return 1
+    fi
+    if [ ! -f "$APPLE_CONTAINER_UPDATE_SCRIPT" ] || [ ! -x "$APPLE_CONTAINER_UPDATE_SCRIPT" ]; then
+        print_error "Script absent ou non exécutable : $APPLE_CONTAINER_UPDATE_SCRIPT"
+        apple_container_log "update refused script_missing path=$APPLE_CONTAINER_UPDATE_SCRIPT"
+        return 1
+    fi
+
+    print_warn "L'arrêt du système Apple Container peut interrompre tous les conteneurs en cours."
+    printf '  Confirmer l’arrêt puis la mise à jour via %s ? [o/N] ' "$APPLE_CONTAINER_UPDATE_SCRIPT"
+    answer=""
+    if ! read -r answer; then
+        answer=""
+    fi
+    case "$answer" in
+        o|O|oui|OUI|y|Y|yes|YES) ;;
+        *)
+            print_info "Mise à jour annulée : aucune commande n'a été exécutée."
+            apple_container_log "update cancelled"
+            return 0
+            ;;
+    esac
+
+    printf '\n  Étape 1/3 : container system stop\n'
+    output="$(container system stop 2>&1)"
+    command_rc=$?
+    printf '%s\n' "$output"
+    apple_container_log "container system stop rc=$command_rc output=$output"
+    if [ "$command_rc" -ne 0 ]; then
+        print_error "L'arrêt du système a échoué (code $command_rc). Le script de mise à jour n'a pas été lancé."
+        return "$command_rc"
+    fi
+    print_ok "Système Apple Container arrêté."
+
+    printf '\n  Étape 2/3 : %s\n' "$APPLE_CONTAINER_UPDATE_SCRIPT"
+    output="$("$APPLE_CONTAINER_UPDATE_SCRIPT" 2>&1)"
+    command_rc=$?
+    printf '%s\n' "$output"
+    apple_container_log "update script rc=$command_rc output=$output"
+    if [ "$command_rc" -ne 0 ]; then
+        print_error "La mise à jour a échoué (code $command_rc). Le système n'est pas redémarré automatiquement."
+        return "$command_rc"
+    fi
+    print_ok "Script de mise à jour terminé avec succès."
+
+    # La documentation Apple demande de redémarrer le service après la mise à jour.
+    printf '\n  Étape 3/3 : container system start\n'
+    output="$(container system start 2>&1)"
+    command_rc=$?
+    printf '%s\n' "$output"
+    apple_container_log "container system start rc=$command_rc output=$output"
+    if [ "$command_rc" -ne 0 ]; then
+        APPLE_CONTAINER_STATUS="unavailable"
+        print_error "La mise à jour est terminée, mais le redémarrage du service a échoué (code $command_rc)."
+        return "$command_rc"
+    fi
+
+    printf '\n  Vérification post-mise à jour : container system status\n'
+    output="$(container system status 2>&1)"
+    command_rc=$?
+    printf '%s\n' "$output"
+    apple_container_log "post_update_status rc=$command_rc output=$output"
+    if [ "$command_rc" -eq 0 ]; then
+        APPLE_CONTAINER_STATUS="available"
+        print_ok "Apple Container répond après la mise à jour."
+        printf '\n  Version après mise à jour :\n'
+        container system version 2>&1
+        command_rc=$?
+        apple_container_log "post_update_version rc=$command_rc"
+    else
+        APPLE_CONTAINER_STATUS="unavailable"
+        print_error "Le service reste indisponible après la mise à jour."
+        return "$command_rc"
+    fi
+    return 0
+}
