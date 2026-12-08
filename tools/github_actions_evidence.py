@@ -14,6 +14,8 @@ import urllib.request
 
 API_ROOT = "https://api.github.com"
 API_TIMEOUT = 8
+API_PAGE_SIZE = 100
+API_MAX_PAGES = 10
 REPOSITORY = re.compile(r"^([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?$")
 WORKFLOW_SUFFIX = re.compile(r"@refs/.*$")
 
@@ -118,6 +120,25 @@ def _job_status(jobs):
     return "unknown"
 
 
+def _fetch_all_pages(get_json, path, collection_key):
+    """Lit toutes les pages API, avec une borne explicite contre les boucles infinies."""
+    items = []
+    for page in range(1, API_MAX_PAGES + 1):
+        separator = "&" if "?" in path else "?"
+        payload = get_json(
+            path + separator + urllib.parse.urlencode({
+                "per_page": API_PAGE_SIZE, "page": page,
+            })
+        )
+        if not isinstance(payload, dict) or not isinstance(payload.get(collection_key), list):
+            raise EvidenceError("réponse GitHub Actions mal formée")
+        batch = payload[collection_key]
+        items.extend(batch)
+        if len(batch) < API_PAGE_SIZE:
+            return items
+    raise EvidenceError("pagination GitHub Actions tronquée : limite de sécurité atteinte")
+
+
 def collect_catalog_evidence(repo, sha, catalog, token=None, get_json=None):
     """Retourne un état par identifiant de contrôle ; aucune preuve n'est extrapolée."""
     get_json = get_json or (lambda path: api_get_json(path, token))
@@ -130,12 +151,12 @@ def collect_catalog_evidence(repo, sha, catalog, token=None, get_json=None):
         return results
 
     encoded_repo = urllib.parse.quote(repo, safe="/")
-    query = urllib.parse.urlencode({"head_sha": sha, "per_page": 100})
+    query = urllib.parse.urlencode({"head_sha": sha})
     try:
-        payload = get_json("/repos/" + encoded_repo + "/actions/runs?" + query)
-        runs = payload.get("workflow_runs", [])
-        if not isinstance(runs, list):
-            raise EvidenceError("réponse GitHub Actions mal formée")
+        runs = _fetch_all_pages(
+            get_json, "/repos/" + encoded_repo + "/actions/runs?" + query,
+            "workflow_runs",
+        )
         # Défense en profondeur : le paramètre head_sha ne remplace jamais
         # la vérification locale du SHA retourné par GitHub.
         runs = [run for run in runs if run.get("head_sha") == sha]
@@ -166,9 +187,8 @@ def collect_catalog_evidence(repo, sha, catalog, token=None, get_json=None):
                 results[check["id"]] = {"status": "not_collected", "detail": "Identifiant de run absent."}
                 continue
             if run_id not in jobs_cache:
-                jobs_path = "/repos/" + encoded_repo + "/actions/runs/" + str(run_id) + "/jobs?per_page=100"
-                job_payload = get_json(jobs_path)
-                jobs_cache[run_id] = job_payload.get("jobs", []) if isinstance(job_payload, dict) else []
+                jobs_path = "/repos/" + encoded_repo + "/actions/runs/" + str(run_id) + "/jobs"
+                jobs_cache[run_id] = _fetch_all_pages(get_json, jobs_path, "jobs")
             expected_name = check["execution"]["job_name"]
             matching = [
                 job for job in jobs_cache[run_id]
