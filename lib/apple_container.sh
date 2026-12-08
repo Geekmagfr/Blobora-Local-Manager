@@ -53,7 +53,7 @@ apple_container_compatibility() {
 }
 
 apple_container_diagnostics() {
-    local system_name architecture product_version version_output status_output status_rc answer probe_output probe_rc
+    local system_name architecture product_version version_output version_rc status_output status_rc answer probe_output probe_rc
 
     print_section "DIAGNOSTIC APPLE CONTAINER"
     system_name="$(uname -s 2>/dev/null)"
