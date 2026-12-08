@@ -80,7 +80,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 tools/check_markdown_links.py "$BASE_SHA" "$HEAD_SHA"
+        run: |
+          python3 -m py_compile tools/check_markdown_links.py
+          python3 tools/check_markdown_links.py "$BASE_SHA" "$HEAD_SHA"
 
   git-core-tests:
     needs: changes
