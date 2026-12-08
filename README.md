@@ -55,7 +55,7 @@ Les couleurs peuvent être désactivées en lançant le programme avec \`NO_COLO
 1. **Cloner les dépôts** configurés qui ne sont pas encore présents.
 2. **Vérifier les dépôts** : présence, branche, modifications locales et suivi distant.
 3. **Mettre à jour les dépôts** : récupération distante et avance rapide uniquement.
-4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, puis lecture des manifestes et catalogues de validations facultatifs \`.blobora-environment.json\` des dépôts configurés.
+4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, lecture des manifestes \`.blobora-environment.json\` et des catalogues de validations \`.blobora-validation.json\` facultatifs des dépôts configurés.
 
 Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. Python reste facultatif pour le fonctionnement général du gestionnaire.
 
@@ -115,7 +115,9 @@ Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pr
 - \`lib/ui.sh\` : identité visuelle, couleurs, icônes et composants d'affichage.
 - \`lib/git_core.sh\` : opérations Git indépendantes de l'interface et résultats normalisés internes.
 - \`lib/repositories.sh\` : adaptateur CLI ; parcourt le catalogue et présente les résultats de Git Core.
-- \`lib/environment.sh\` : diagnostic du système et orchestration des manifestes.
+- \`lib/environment.sh\` : diagnostic du système et orchestration des manifestes et catalogues.
+- \`tools/environment_manifest.py\` : lecteur sûr des manifestes d'environnement v1.
+- \`tools/validation_catalog.py\` : lecteur strict du catalogue de validations CI-03 v1.
 - \`tools/environment_manifest.py\` : lecteur et contrôleur sûr des manifestes v1.
 - \`config/repositories.conf\` : catalogue des dépôts gérés.
 
