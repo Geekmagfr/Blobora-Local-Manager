@@ -18,7 +18,7 @@ La collecte complète CI-01 et CI-03 :
 4. Vérifier à nouveau localement le champ head_sha de chaque résultat.
 5. Sélectionner la dernière exécution du workflow déclaré.
 6. Récupérer ses jobs et chercher le nom exact déclaré dans le catalogue.
-7. Normaliser la conclusion du job et afficher le numéro/lien du run.
+7. Parcourir les pages de résultats des runs et des jobs, puis normaliser la conclusion et afficher le numéro/lien du run.
 
 Le collecteur ne suit que les dépôts hébergés sur github.com. Les dépôts sans remote GitHub origin, sans catalogue ou sans contrôle GitHub Actions ne déclenchent pas de collecte.
 
@@ -59,8 +59,8 @@ Aucun jeton n'est créé, demandé ou stocké par Local Manager. Sans accès, le
 - Le collecteur est borné par un délai réseau et n'installe aucune dépendance.
 - La collecte n'est pas une validation runtime du Mac local ni du matériel réel.
 - Le rapprochement exact du nom de job peut ne pas correspondre aux jobs matriciels dont GitHub développe le nom (par exemple Unit tests (ubuntu-latest)). Dans ce cas, l'état reste not_collected jusqu'à ce que le catalogue référence un nom réellement exposé par l'API.
-- La liste des exécutions et des jobs est limitée à 100 éléments par requête dans cette première version.
+- Les listes de runs et de jobs sont paginées (100 éléments par page). La collecte s'arrête après 10 pages maximum par ressource ; si la limite est atteinte sans page terminale, le résultat devient not_collected et n'est jamais présenté comme une absence certaine ni comme un succès.
 
 ## Tests
 
-Les tests du collecteur utilisent des réponses HTTP simulées ; ils ne nécessitent ni réseau, ni jeton, ni dépôt privé. Ils couvrent le SHA exact, le workflow/job, les états réussi/échoué/ignoré/en cours/inconnu, l'absence de preuve et les erreurs API.
+Les tests du collecteur utilisent des réponses HTTP simulées ; ils ne nécessitent ni réseau, ni jeton, ni dépôt privé. Ils couvrent le SHA exact, le workflow/job, les états réussi/échoué/ignoré/en cours/inconnu, l'absence de preuve, les erreurs API, la pagination des runs et des jobs ainsi que l'arrêt sûr sur dépassement de la limite de pages.
