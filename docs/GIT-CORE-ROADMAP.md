@@ -11,7 +11,7 @@
 | ☑ | G2 | Tests contractuels | Jeux de tests couvrant dépôts propres/sales, divergence, branche amont absente, erreurs et chemins | G0–G1 — fusionné |
 | ☑ | G3 | Diagnostic local | Version Git, capacités, racines, permissions, état des dépôts et inventaire des besoins déclarés | A1 + manifeste du template |
 | ☑ | G4 | Préparer l'adaptateur Portal | Contrat PHP natif, configuration serveur, racines autorisées, permissions, audit, verrous et tests de sécurité spécifiés | G0–G3 — spécification livrée (PR #8) |
-| ◐ | G5 | Module Portal en lecture | Liste, état, diagnostic, historique et différences bornées | G4 livré + noyau Portal 1.26.0 — en cours (GIT-01A) |
+| ◐ | G5 | Module Portal en lecture | Liste, état, diagnostic, historique et différences bornées | G4 livré + noyau Portal 1.26.0 — GIT-01A livrée ; GIT-01B à réaliser |
 | ☐ | G6 | Écritures contrôlées | Clone, fetch et fast-forward avec confirmation, permissions et audit | G5 |
 | ☐ | G7 | Fournisseurs distants | API GitHub/GitLab isolées et credentials à privilèges minimaux | G5 |
 | ☐ | G8 | Évaluer un moteur commun | Décider, sur preuves, si un exécutable autonome JSON vaut mieux que deux adaptateurs natifs | G2 + G5 |
