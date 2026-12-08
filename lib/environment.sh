@@ -79,7 +79,7 @@ environment_diagnostics() {
             *) print_error "Échec inattendu de l'analyse du manifeste." ;;
         esac
 
-        "$python_command" "$PROJECT_ROOT/tools/validation_catalog.py" --repo-root "$target"
+        "$python_command" "$PROJECT_ROOT/tools/validation_catalog.py" --repo-root "$target" --collect-evidence
         case "$?" in
             0) ;;
             2) print_warn "Catalogue de validations invalide : vérifier .blobora-validation.json." ;;
