@@ -63,6 +63,14 @@ class ValidationCatalogTests(unittest.TestCase):
         data["checks"][0]["execution"]["args"] = ["--danger"]
         self.assertTrue(any("execution inconnues" in error for error in MODULE.validate_catalog(data)))
 
+    def test_malformed_field_types_are_rejected_without_crashing(self):
+        data = copy.deepcopy(self.valid)
+        data["checks"][0]["category"] = []
+        data["checks"][0]["level"] = {}
+        data["checks"][0]["gate"] = []
+        data["checks"][0]["platforms"] = [[], "linux"]
+        self.assertTrue(MODULE.validate_catalog(data))
+
     def test_workflow_path_traversal_rejected(self):
         data = copy.deepcopy(self.valid)
         data["checks"][0]["execution"]["workflow_file"] = ".github/workflows/../../outside.yml"
