@@ -55,7 +55,7 @@ Les couleurs peuvent être désactivées en lançant le programme avec \`NO_COLO
 1. **Cloner les dépôts** configurés qui ne sont pas encore présents.
 2. **Vérifier les dépôts** : présence, branche, modifications locales et suivi distant.
 3. **Mettre à jour les dépôts** : récupération distante et avance rapide uniquement.
-4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, puis lecture des manifestes \`.blobora-environment.json\` des dépôts configurés.
+4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, puis lecture des manifestes et catalogues de validations facultatifs \`.blobora-environment.json\` des dépôts configurés.
 
 Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. Python reste facultatif pour le fonctionnement général du gestionnaire.
 
