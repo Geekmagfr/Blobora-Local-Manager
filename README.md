@@ -108,7 +108,7 @@ Voir [la documentation G3](docs/G3-ENVIRONMENT-DIAGNOSTICS.md) pour le périmèt
 python3 -m unittest discover -s tests -p 'test_validation_catalog.py'
 ```
 
-Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et [docs/GITHUB-ACTIONS-EVIDENCE.md](docs/GITHUB-ACTIONS-EVIDENCE.md) pour la collecte des preuves.
+Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et [docs/GITHUB-ACTIONS-EVIDENCE.md](docs/GITHUB-ACTIONS-EVIDENCE.md) pour la collecte des preuves. Les tests du collecteur sont lancés avec `python3 -m unittest discover -s tests -p 'test_github_actions_evidence.py'`.
 
 ## Architecture
 
@@ -118,7 +118,8 @@ Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pr
 - \`lib/repositories.sh\` : adaptateur CLI ; parcourt le catalogue et présente les résultats de Git Core.
 - \`lib/environment.sh\` : diagnostic du système et orchestration des manifestes et catalogues.
 - \`tools/environment_manifest.py\` : lecteur sûr des manifestes d'environnement v1.
-- \`tools/validation_catalog.py\` : lecteur strict du catalogue de validations CI-03 v1.
+- \`tools/validation_catalog.py\` : lecteur strict du catalogue CI-03 et présentation des preuves.
+- \`tools/github_actions_evidence.py\` : collecteur GitHub Actions en lecture seule, lié au HEAD local exact.
 - \`tools/environment_manifest.py\` : lecteur et contrôleur sûr des manifestes v1.
 - \`config/repositories.conf\` : catalogue des dépôts gérés.
 
