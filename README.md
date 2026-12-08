@@ -7,6 +7,7 @@ Gestionnaire local de l'environnement de travail de l'écosystème Blobora.
 - Centraliser le clonage, le contrôle et la mise à jour des dépôts Blobora.
 - Préparer un environnement local cohérent pour le développement et les traitements déportés.
 - Lire les manifestes d'environnement des projets et diagnostiquer leurs prérequis.
+- Lire les catalogues déclaratifs de validations sans exécuter les contrôles déclarés.
 - Fournir des diagnostics lisibles sans installer ni exécuter de commandes déclarées par les projets.
 
 ## Prérequis
@@ -54,7 +55,7 @@ Les couleurs peuvent être désactivées en lançant le programme avec \`NO_COLO
 1. **Cloner les dépôts** configurés qui ne sont pas encore présents.
 2. **Vérifier les dépôts** : présence, branche, modifications locales et suivi distant.
 3. **Mettre à jour les dépôts** : récupération distante et avance rapide uniquement.
-4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, puis lecture des manifestes \`.blobora-environment.json\` des dépôts configurés.
+4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, lecture des manifestes \`.blobora-environment.json\` et des catalogues de validations \`.blobora-validation.json\` facultatifs des dépôts configurés.
 
 Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. Python reste facultatif pour le fonctionnement général du gestionnaire.
 
@@ -63,7 +64,9 @@ Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. 
 - Aucun \`reset --hard\`, nettoyage forcé ou écrasement de modifications locales.
 - Une mise à jour est ignorée si le dépôt contient des modifications non commitées.
 - Les mises à jour utilisent \`git merge --ff-only\` : aucune fusion automatique avec création de commit.
-- Les manifestes sont des données non fiables : aucune commande, script, URL ou installateur qu'ils contiennent n'est exécuté.
+- Les manifestes et catalogues sont des données non fiables : aucune commande, script, URL ou installateur qu'ils contiennent n'est exécuté.
+- Les références GitHub Actions sont affichées comme localisateurs ; aucun résultat n'est inféré et aucune preuve CI n'est collectée à ce stade.
+- Une validation manuelle reste explicitement marquée comme requise.
 - Les sondes de version proviennent d'un registre interne fermé.
 - Les chemins de fichiers déclarés sont vérifiés pour rester dans la racine du dépôt.
 - Aucune installation automatique n'est proposée.
@@ -98,13 +101,23 @@ python3 -m unittest discover -s tests -p 'test_environment_manifest.py'
 
 Voir [la documentation G3](docs/G3-ENVIRONMENT-DIAGNOSTICS.md) pour le périmètre et les limites.
 
+## Tests du catalogue de validations
+
+```bash
+python3 -m unittest discover -s tests -p 'test_validation_catalog.py'
+```
+
+Voir [docs/VALIDATION-CATALOG.md](docs/VALIDATION-CATALOG.md) pour le contrat pris en charge et les limites de collecte des preuves.
+
 ## Architecture
 
 - \`blobora.sh\` : point d'entrée et menus.
 - \`lib/ui.sh\` : identité visuelle, couleurs, icônes et composants d'affichage.
 - \`lib/git_core.sh\` : opérations Git indépendantes de l'interface et résultats normalisés internes.
 - \`lib/repositories.sh\` : adaptateur CLI ; parcourt le catalogue et présente les résultats de Git Core.
-- \`lib/environment.sh\` : diagnostic du système et orchestration des manifestes.
+- \`lib/environment.sh\` : diagnostic du système et orchestration des manifestes et catalogues.
+- \`tools/environment_manifest.py\` : lecteur sûr des manifestes d'environnement v1.
+- \`tools/validation_catalog.py\` : lecteur strict du catalogue de validations CI-03 v1.
 - \`tools/environment_manifest.py\` : lecteur et contrôleur sûr des manifestes v1.
 - \`config/repositories.conf\` : catalogue des dépôts gérés.
 

@@ -12,6 +12,7 @@ on:
       - "schemas/**"
       - "config/**"
       - ".blobora-environment.json"
+      - ".blobora-validation.json"
       - ".github/workflows/**"
       - "README.md"
       - "docs/**"
@@ -25,6 +26,7 @@ on:
       - "schemas/**"
       - "config/**"
       - ".blobora-environment.json"
+      - ".blobora-validation.json"
       - ".github/workflows/**"
       - "README.md"
       - "docs/**"
@@ -90,6 +92,8 @@ jobs:
           python -m json.tool schemas/git-core-request.schema.json > /dev/null
           python -m json.tool schemas/git-core-response.schema.json > /dev/null
       - name: Compile Python sources
-        run: python -m py_compile tools/environment_manifest.py tests/test_environment_manifest.py
+        run: python -m py_compile tools/environment_manifest.py tools/validation_catalog.py tests/test_environment_manifest.py tests/test_validation_catalog.py
       - name: Run manifest tests
         run: python -m unittest discover -s tests -p 'test_environment_manifest.py' -v
+      - name: Run validation catalog tests
+        run: python -m unittest discover -s tests -p 'test_validation_catalog.py' -v
