@@ -8,33 +8,111 @@
       "name": "Bash",
       "category": "runtime",
       "purpose": "Exécuter l'interface et les scripts du gestionnaire.",
-      "scopes": ["development", "runtime", "test"],
+      "scopes": [
+        "development",
+        "runtime",
+        "test"
+      ],
       "required": true,
-      "version": {"scheme": "numeric", "minimum": "3.2"},
-      "platforms": ["macos", "linux"],
-      "detection": {"type": "manual"}
+      "version": {
+        "scheme": "numeric",
+        "minimum": "3.2"
+      },
+      "platforms": [
+        "macos",
+        "linux"
+      ],
+      "detection": {
+        "type": "manual"
+      }
     },
     {
       "id": "git",
       "name": "Git",
       "category": "cli",
       "purpose": "Cloner, inspecter et synchroniser les dépôts.",
-      "scopes": ["development", "runtime", "test"],
+      "scopes": [
+        "development",
+        "runtime",
+        "test"
+      ],
       "required": true,
-      "version": {"scheme": "numeric", "minimum": "2.30"},
-      "platforms": ["macos", "linux"],
-      "detection": {"type": "executable", "command": "git", "version_probe": "git.version"}
+      "version": {
+        "scheme": "numeric",
+        "minimum": "2.30"
+      },
+      "platforms": [
+        "macos",
+        "linux"
+      ],
+      "detection": {
+        "type": "executable",
+        "command": "git",
+        "version_probe": "git.version"
+      }
     },
     {
       "id": "python",
       "name": "Python 3",
       "category": "runtime",
       "purpose": "Analyser les manifestes JSON des projets. Le gestionnaire reste utilisable sans cet analyseur.",
-      "scopes": ["development", "test"],
+      "scopes": [
+        "development",
+        "test"
+      ],
       "required": false,
-      "version": {"scheme": "numeric", "minimum": "3.11"},
-      "platforms": ["macos", "linux"],
-      "detection": {"type": "executable", "command": "python3", "version_probe": "python.version"}
+      "version": {
+        "scheme": "numeric",
+        "minimum": "3.11"
+      },
+      "platforms": [
+        "macos",
+        "linux"
+      ],
+      "detection": {
+        "type": "executable",
+        "command": "python3",
+        "version_probe": "python.version"
+      }
+    },
+    {
+      "id": "docker",
+      "name": "Docker Engine et Docker Compose",
+      "category": "application",
+      "purpose": "Provider de référence pour les instances Portal locales ; le gestionnaire vérifie la présence de Docker Compose avant utilisation.",
+      "scopes": [
+        "development",
+        "test",
+        "operation"
+      ],
+      "required": false,
+      "platforms": [
+        "macos",
+        "linux"
+      ],
+      "detection": {
+        "type": "executable",
+        "command": "docker"
+      }
+    },
+    {
+      "id": "apple-container",
+      "name": "Apple Container",
+      "category": "application",
+      "purpose": "Provider alternatif facultatif pour les instances Portal locales sur Mac Apple Silicon compatible.",
+      "scopes": [
+        "development",
+        "test",
+        "operation"
+      ],
+      "required": false,
+      "platforms": [
+        "macos"
+      ],
+      "detection": {
+        "type": "executable",
+        "command": "container"
+      }
     }
   ]
 }
