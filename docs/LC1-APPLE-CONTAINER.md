@@ -82,6 +82,8 @@ Aucun test CI ne démarre Apple Container, ne télécharge d'image ou ne met à 
 
 ## Import du diagnostic de stockage Portal
 
-Dans Outils locaux, choix 8, sélectionner un fichier JSON créé par le fournisseur Portal (action storage, version de contrat 1, PR Portal #131). Le Manager valide et affiche les champs connus ; aucun script de projet n'est exécuté et aucune commande de réparation n'est lancée. Les valeurs inconnues et la sonde non exécutée restent explicites. Le rapport est une observation importée, pas une preuve de compatibilité ou de disponibilité actuelle. La collecte automatique via un fournisseur de confiance et la sonde active restent à réaliser.
+Dans Outils locaux, choix 8, sélectionner un fichier JSON créé par le fournisseur Portal (action storage, version de contrat 1, PR Portal #131). Le Manager valide et affiche les champs connus ; aucun script de projet n'est exécuté et aucune commande de réparation n'est lancée. Les valeurs inconnues et la sonde non exécutée restent explicites. Le rapport est une observation importée, pas une preuve de compatibilité ou de disponibilité actuelle. La collecte automatique via un fournisseur de confiance reste à réaliser.
 
 Le rapport actif de Portal (PR #132) ajoute trois états de write_probe : passed, failed, unavailable. Le Manager affiche ces résultats comme observations importées, et ne déclenche aucune action corrective. Le rapport passif reste accepté.
+
+Le rapport de persistance native (PR Portal #133, action `native-volume-probe`) est également accepté. Ses champs optionnels `native_volume_probe` et `native_volume_cleanup` sont validés ensemble. Un échec de nettoyage exige un identifiant résiduel au format strict `blb-storage-probe-<32 caractères hexadécimaux>`. Le Manager le signale pour inspection manuelle, sans jamais supprimer le volume. Les rapports v1 antérieurs indiquent une sonde native non exécutée. Le succès importé ne constitue pas un test matériel réalisé par le Manager.

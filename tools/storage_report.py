@@ -43,6 +43,22 @@ def parse_report(raw):
             raise ValueError("indicateur invalide")
     if data.get("write_probe") not in ("not_run", "passed", "failed", "unavailable") or data.get("recommendation") not in ("manual_review", "native_storage_candidate"):
         raise ValueError("état de diagnostic non pris en charge")
+    # Champs additifs de la sonde native : anciens rapports v1 toujours valides.
+    native_keys = {"native_volume_probe", "native_volume_cleanup", "native_volume_residual"}
+    if native_keys & data.keys():
+        probe = data.get("native_volume_probe")
+        cleanup = data.get("native_volume_cleanup")
+        if (probe, cleanup) not in (
+            ("passed", "passed"), ("failed", "passed"), ("failed", "failed"),
+            ("failed", "not_needed"), ("unavailable", "not_needed"),
+        ):
+            raise ValueError("état de sonde native incohérent")
+        if cleanup == "failed":
+            residual = data.get("native_volume_residual")
+            if not isinstance(residual, str) or not re.fullmatch(r"blb-storage-probe-[0-9a-f]{32}", residual):
+                raise ValueError("volume résiduel invalide")
+        elif "native_volume_residual" in data:
+            raise ValueError("volume résiduel inattendu")
     return data
 
 
@@ -60,6 +76,14 @@ def render(data):
     lines.extend(f"Volume {name} : {labels[state]}" for name, state in sorted(data["volumes"].items()))
     probes = {"not_run": "non exécutée", "passed": "réussie selon le rapport", "failed": "échec signalé", "unavailable": "indisponible"}
     lines.append("Sonde d'écriture : " + probes[data["write_probe"]])
+    lines.append("Sonde de persistance native : " + probes[data.get("native_volume_probe", "not_run")])
+    if "native_volume_cleanup" in data:
+        cleanup = data["native_volume_cleanup"]
+        labels_cleanup = {"not_needed": "non nécessaire selon le rapport", "passed": "réussi selon le rapport", "failed": "échec signalé"}
+        lines.append("Nettoyage de la sonde native : " + labels_cleanup[cleanup])
+        if cleanup == "failed":
+            lines.append("Volume résiduel à contrôler manuellement : " + data["native_volume_residual"])
+            lines.append("Aucune suppression automatique.")
     lines.append("Recommandation : " + ("candidat au profil natif, à vérifier" if data["recommendation"] == "native_storage_candidate" else "examen manuel"))
     lines.append("Rapport importé : ni compatibilité ni disponibilité vérifiées par le Manager.")
     return "\n".join(lines)
