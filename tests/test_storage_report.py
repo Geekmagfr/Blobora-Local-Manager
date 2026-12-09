@@ -36,6 +36,44 @@ class StorageReportTest(unittest.TestCase):
             report["write_probe"] = state
             self.assertIn(label, MODULE.render(MODULE.parse_report(json.dumps(report))))
 
+    def test_native_probe_backward_compatibility(self):
+        output = MODULE.render(MODULE.parse_report(json.dumps(self.report())))
+        self.assertIn("Sonde de persistance native : non exécutée", output)
+
+    def test_native_probe_valid_states(self):
+        for probe, cleanup in (("passed", "passed"), ("failed", "passed"),
+                               ("failed", "failed"), ("failed", "not_needed"),
+                               ("unavailable", "not_needed")):
+            with self.subTest(probe=probe, cleanup=cleanup):
+                report = self.report()
+                report.update(native_volume_probe=probe, native_volume_cleanup=cleanup)
+                if cleanup == "failed":
+                    report["native_volume_residual"] = "blb-storage-probe-" + "a" * 32
+                output = MODULE.render(MODULE.parse_report(json.dumps(report)))
+                self.assertIn("Sonde de persistance native :", output)
+                self.assertIn("Nettoyage de la sonde native :", output)
+                if cleanup == "failed":
+                    self.assertIn(report["native_volume_residual"], output)
+                    self.assertIn("Aucune suppression automatique", output)
+
+    def test_native_probe_rejects_inconsistent_or_unsafe_fields(self):
+        for fields in (
+            {"native_volume_probe": "passed"},
+            {"native_volume_cleanup": "passed"},
+            {"native_volume_probe": "passed", "native_volume_cleanup": "failed"},
+            {"native_volume_probe": "failed", "native_volume_cleanup": "failed"},
+            {"native_volume_probe": "failed", "native_volume_cleanup": "failed", "native_volume_residual": "demo-db-donnees"},
+            {"native_volume_probe": "failed", "native_volume_cleanup": "failed", "native_volume_residual": "bad\nname"},
+            {"native_volume_probe": "passed", "native_volume_cleanup": "passed", "native_volume_residual": "blb-storage-probe-" + "a" * 32},
+            {"native_volume_probe": "unavailable", "native_volume_cleanup": "passed"},
+            {"native_volume_probe": ["passed"], "native_volume_cleanup": "passed"},
+        ):
+            with self.subTest(fields=fields):
+                report = self.report()
+                report.update(fields)
+                with self.assertRaises(ValueError):
+                    MODULE.parse_report(json.dumps(report))
+
     def test_invalid_reports(self):
         for key, value in [("schema_version", 2), ("instance", "\\x1b[31m"), ("filesystem", "bad\nname"),
                            ("host_free_bytes", -1), ("mount_points", []), ("volumes", {}),
