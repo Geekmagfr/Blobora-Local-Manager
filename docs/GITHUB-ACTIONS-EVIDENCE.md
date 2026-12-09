@@ -82,3 +82,48 @@ Le collecteur utilise la [route officielle des jobs d'une tentative](https://doc
 En l'absence d'une attestation fiable du checkout, même un job GitHub terminé avec success reste `unknown / sha_unverified` avec `tested_sha: null`. Les autres conclusions terminales non attestées ne sont pas attribuées au SHA demandé. Les états pending, manual_required, not_collected et les ambiguïtés restent distincts. Aucune attestation n'est fabriquée à partir des logs ou d'un champ non prévu. La durée est calculée à partir des timestamps du job, sans estimation du coût.
 
 Les tests du pilote sont inclus dans la suite existante et ne nécessitent aucune dépendance nouvelle. La vérification en conditions réelles et l'attestation du checkout restent des étapes distinctes.
+
+## Pilote CI-04.5 : vérification cryptographique indépendante
+
+L'expérience [test-cicd PR 4](https://github.com/Geekmagfr/test-cicd/pull/4) a validé
+une attestation réelle sur un runner indépendant, après fusion du workflow signataire.
+Le vérificateur Local Manager reprend cette politique ponctuelle, inscrite dans
+son code revu (dépôt et identifiant numérique, SHA, tentative, job, digest et
+workflow). Aucun catalogue tiers ne peut autoriser une attestation.
+
+Commande explicite depuis le dépôt Local Manager :
+
+```bash
+python3 tools/verify_checkout_lab.py
+```
+
+Le rapport JSON v1 concerne exclusivement le contrôle historique
+`lab.git-commit-type` dans `Geekmagfr/test-cicd` au SHA
+`124ff679f5cf513086b1f167b98dffcfcac3d14c`.
+Il ne décrit pas le HEAD local de Local Manager, ni un contrôle applicatif.
+Le résultat `passed / job_success` avec `verified_checkout` n'est produit
+qu'après vérification cryptographique par GitHub CLI et vérification des
+attributs signés, du prédicat exact, du digest et de l'unique job de la tentative
+via API. Tout échec ou preuve inaccessible produit `unknown / sha_unverified`
+sans preuve ni détails distants ; code retour 1. Succès : code 0.
+Le rapport ne constitue pas un verdict de fusion.
+
+Prérequis opt-in : GitHub CLI installé par le mainteneur depuis une source de
+confiance, à jour (minimum 2.102.0, notamment pour le
+[correctif de comparaison du ref](https://github.com/cli/cli/security/advisories/GHSA-4mq3-hpgx-9cx8)),
+et accès réseau aux services GitHub/Sigstore. Utiliser uniquement des droits de
+lecture Actions/attestations sur le laboratoire public, via l'authentification
+existante de gh ou un jeton fourni par l'environnement. Aucun jeton ni dépendance
+n'est installé ou stocké par le gestionnaire. Ne pas exécuter avec un PATH ou
+une configuration gh non fiables. La vérification utilise les attestations
+publiées, pas une archive téléchargée ni le texte des logs. La comparaison
+des attributs certifiés est exacte et indépendante des filtres gh.
+Le choix de gh (licence MIT) évite de réimplémenter Sigstore et ne crée aucune
+dépendance obligatoire du gestionnaire.
+
+Le diagnostic et la collecte historique restent inchangés. Cette commande
+est volontairement séparée : pas de généralisation aux workflows multi-jobs,
+pas de confiance universelle dans un statut GitHub, pas d'intégration automatique
+au menu. Les tests de Local Manager simulent l'API et gh ; l'expérience
+cryptographique réelle est celle du laboratoire. Le test sur le Mac reste
+distinct. Une nouvelle politique requiert une revue explicite.
