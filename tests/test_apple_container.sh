@@ -23,6 +23,11 @@ cleanup() {
 trap cleanup EXIT HUP INT TERM
 
 export CALL_LOG
+export VERSION_FILE="$TEST_ROOT/version"
+export RELEASE_TAG="1.10.0"
+export RELEASE_FAIL=0
+export RELEASE_PRERELEASE=false
+export UPDATE_NO_CHANGE=0
 export TEST_UNAME_S="Darwin"
 export TEST_UNAME_M="arm64"
 export TEST_MACOS_VERSION="26.1"
@@ -31,7 +36,7 @@ export CONTAINER_PROBE_FAIL="0"
 export CONTAINER_STOP_FAIL="0"
 export CONTAINER_START_FAIL="0"
 export UPDATE_SCRIPT_FAIL="0"
-PATH="$FAKE_BIN:/usr/bin:/bin"
+PATH="$FAKE_BIN:$PATH"
 export PATH
 
 cat > "$FAKE_BIN/uname" <<'STUB'
@@ -55,7 +60,7 @@ cat > "$FAKE_BIN/container" <<'STUB'
 #!/bin/sh
 printf '%s\n' "$*" >> "$CALL_LOG"
 case "$*" in
-    --version) echo "container version test" ;;
+    --version) echo "container CLI version $(cat "$VERSION_FILE") (build: release, commit: test)" ;;
     "system version") echo "container test / apiserver test" ;;
     "system status")
         if [ "$CONTAINER_STATUS_FAIL" = "1" ]; then
@@ -96,9 +101,15 @@ if [ "$UPDATE_SCRIPT_FAIL" = "1" ]; then
     echo "update failed" >&2
     exit 10
 fi
+[ "$UPDATE_NO_CHANGE" = 1 ] || printf "%s\n" "${RELEASE_TAG#v}" > "$VERSION_FILE"
 echo "updated"
 STUB
-chmod +x "$FAKE_BIN/uname" "$FAKE_BIN/sw_vers" "$FAKE_BIN/container" "$UPDATE_SCRIPT"
+cat > "$FAKE_BIN/curl" <<'STUB'
+#!/bin/sh
+[ "$RELEASE_FAIL" = 0 ] || exit 22
+printf '{"tag_name":"%s","draft":false,"prerelease":%s}\n' "$RELEASE_TAG" "$RELEASE_PRERELEASE"
+STUB
+chmod +x "$FAKE_BIN/curl" "$FAKE_BIN/uname" "$FAKE_BIN/sw_vers" "$FAKE_BIN/container" "$UPDATE_SCRIPT"
 
 . "$PROJECT_ROOT/lib/apple_container.sh"
 
@@ -130,6 +141,11 @@ reset_state() {
     CONTAINER_STOP_FAIL=0
     CONTAINER_START_FAIL=0
     UPDATE_SCRIPT_FAIL=0
+    RELEASE_TAG=1.10.0
+    RELEASE_FAIL=0
+    RELEASE_PRERELEASE=false
+    UPDATE_NO_CHANGE=0
+    printf "1.9.0\n" > "$VERSION_FILE"
     APPLE_CONTAINER_UPDATE_SCRIPT="$UPDATE_SCRIPT"
 }
 
@@ -193,17 +209,17 @@ printf 'y\n' > "$INPUT_FILE"
 apple_container_diagnostics < "$INPUT_FILE" >/dev/null
 assert_eq "Échec du test fonctionnel détecté" "degraded" "$APPLE_CONTAINER_STATUS"
 
-# 9. Script de mise à jour absent : aucune commande n'est exécutée.
+# 9. Script de mise à jour absent : aucune commande d’arrêt n’est exécutée.
 reset_state
 APPLE_CONTAINER_UPDATE_SCRIPT="$TEST_ROOT/absent.sh"
 apple_container_update >/dev/null 2>&1
-assert_eq "Script de mise à jour absent refusé" "" "$(cat "$CALL_LOG")"
+assert_eq "Script de mise à jour absent refusé sans arrêt" "--version" "$(cat "$CALL_LOG")"
 
 # 10. Annulation utilisateur : aucune commande n'est exécutée.
 reset_state
 printf 'n\n' > "$INPUT_FILE"
 apple_container_update < "$INPUT_FILE" >/dev/null
-assert_eq "Annulation sans effet" "" "$(cat "$CALL_LOG")"
+assert_eq "Annulation sans arrêt" "--version" "$(cat "$CALL_LOG")"
 
 # 11. Échec de l'arrêt : le script de mise à jour n'est jamais lancé.
 reset_state
@@ -224,8 +240,30 @@ if grep -F "system start" "$CALL_LOG" >/dev/null 2>&1; then fail "Pas de redéma
 reset_state
 printf 'y\n' > "$INPUT_FILE"
 if apple_container_update < "$INPUT_FILE" >/dev/null 2>&1; then pass "Mise à jour complète"; else fail "Mise à jour complète"; fi
-EXPECTED_ORDER="$(printf 'system stop\nupdate-script\nsystem start\nsystem status\nsystem version')"
+EXPECTED_ORDER="$(printf '%s\n' --version 'system stop' update-script 'system start' 'system status' 'system version' --version)"
 assert_eq "Ordre strict des opérations de mise à jour" "$EXPECTED_ORDER" "$(cat "$CALL_LOG")"
+
+# Vérification sans modification si version identique, supérieure ou inconnue.
+for tag in 1.9.0 1.8.0; do
+    reset_state
+    RELEASE_TAG="$tag"
+    apple_container_update </dev/null >/dev/null
+    assert_eq "Aucun arrêt pour version $tag" "--version" "$(cat "$CALL_LOG")"
+done
+for failure in network prerelease invalid; do
+    reset_state
+    case "$failure" in
+        network) RELEASE_FAIL=1 ;;
+        prerelease) RELEASE_PRERELEASE=true ;;
+        invalid) RELEASE_TAG="1.10.0-rc.1" ;;
+    esac
+    if apple_container_update </dev/null >/dev/null 2>&1; then fail "Refus $failure"; else pass "Refus $failure"; fi
+    assert_eq "Aucun arrêt ($failure)" "--version" "$(cat "$CALL_LOG")"
+done
+reset_state
+UPDATE_NO_CHANGE=1
+printf 'y\n' > "$INPUT_FILE"
+if apple_container_update < "$INPUT_FILE" >/dev/null 2>&1; then fail "Version inchangée refusée"; else pass "Version inchangée refusée"; fi
 
 # 14. Collecte : seul le collecteur du Manager est invoqué.
 WORKSPACE_DIR="$TEST_ROOT/workspace avec espaces"

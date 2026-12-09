@@ -136,8 +136,40 @@ apple_container_diagnostics() {
     apple_container_log "diagnostic status=$APPLE_CONTAINER_STATUS"
 }
 
+# Une version non reconnue ne doit jamais provoquer un arrêt du service.
+apple_container_installed_version() {
+    local output
+    output="$(container --version 2>&1)" || return 1
+    if [[ "$output" =~ ^container[[:space:]]+(CLI[[:space:]]+)?version[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+)([[:space:]]+\(.*\))?$ ]]; then
+        printf '%s\n' "${BASH_REMATCH[2]}"
+    else
+        return 1
+    fi
+}
+
+apple_container_check_release() {
+    local installed="$1" response result
+    if ! command -v curl >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+        print_error "curl et Python 3 sont nécessaires pour vérifier les versions."
+        return 1
+    fi
+    response="$(curl -q --fail --silent --show-error --connect-timeout 5 --max-time 15 --max-filesize 1048576 \
+        --proto '=https' https://api.github.com/repos/apple/container/releases/latest)" || {
+        print_error "Vérification distante impossible ; aucune mise à jour lancée."
+        return 1
+    }
+    result="$(printf '%s' "$response" | python3 "$PROJECT_ROOT/tools/apple_container_release.py" "$installed")" || {
+        print_error "Publication stable non vérifiable ; aucune mise à jour lancée."
+        return 1
+    }
+    APPLE_CONTAINER_LATEST="${result%%$'\n'*}"
+    APPLE_CONTAINER_RELEASE_STATE="${result##*$'\n'}"
+    printf '  Version installée : %s\n  Version stable officielle : %s\n' "$installed" "$APPLE_CONTAINER_LATEST"
+    apple_container_log "release installed=$installed latest=$APPLE_CONTAINER_LATEST state=$APPLE_CONTAINER_RELEASE_STATE"
+}
+
 apple_container_update() {
-    local answer output command_rc
+    local answer output command_rc installed updated target
 
     print_section "MISE À JOUR APPLE CONTAINER"
     if [ "$(uname -s 2>/dev/null)" != "Darwin" ]; then
@@ -148,6 +180,20 @@ apple_container_update() {
         print_warn "Commande container introuvable : aucune mise à jour possible."
         return 1
     fi
+    installed="$(apple_container_installed_version)" || {
+        print_error "Version installée non reconnue ; aucune mise à jour lancée."
+        return 1
+    }
+    apple_container_check_release "$installed" || return 1
+    case "$APPLE_CONTAINER_RELEASE_STATE" in
+        current) print_ok "Apple Container est à jour."; return 0 ;;
+        ahead) print_info "Version installée plus récente que la publication stable ; aucune rétrogradation."; return 0 ;;
+        newer) target="$APPLE_CONTAINER_LATEST" ;;
+        *) print_error "État de version inconnu."; return 1 ;;
+    esac
+    print_info "Nouvelle version disponible : $target"
+    printf '  Notes de version : https://github.com/apple/container/releases/latest\n'
+
     if [ ! -f "$APPLE_CONTAINER_UPDATE_SCRIPT" ] || [ ! -x "$APPLE_CONTAINER_UPDATE_SCRIPT" ]; then
         print_error "Script absent ou non exécutable : $APPLE_CONTAINER_UPDATE_SCRIPT"
         apple_container_log "update refused script_missing path=$APPLE_CONTAINER_UPDATE_SCRIPT"
@@ -215,6 +261,16 @@ apple_container_update() {
         container system version 2>&1
         command_rc=$?
         apple_container_log "post_update_version rc=$command_rc"
+        [ "$command_rc" -eq 0 ] || return "$command_rc"
+        updated="$(apple_container_installed_version)" || {
+            print_error "Version après mise à jour non vérifiable."
+            return 1
+        }
+        if [ "$updated" != "$target" ]; then
+            print_error "Version attendue : $target ; version constatée : $updated. Vérification requise."
+            return 1
+        fi
+        print_ok "Version $updated confirmée."
     else
         APPLE_CONTAINER_STATUS="unavailable"
         print_error "Le service reste indisponible après la mise à jour."

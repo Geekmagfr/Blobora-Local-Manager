@@ -56,7 +56,9 @@ L'image peut être téléchargée si elle n'est pas déjà présente. L'interfac
 
 Le chemin par défaut est `/usr/local/bin/update-container.sh`. Il peut être surchargé par `BLOBORA_CONTAINER_UPDATE_SCRIPT`, mais le fichier doit exister et être exécutable.
 
-Après confirmation explicite, l'ordre est :
+Le choix 7 vérifie d’abord la version CLI installée et interroge en HTTPS l’API officielle GitHub (publication stable `apple/container/releases/latest`, délai maximal de 15 secondes). La comparaison numérique exclut les préversions et empêche les rétrogradations. Une version identique ou supérieure, une réponse invalide ou une erreur réseau ne déclenchent aucun arrêt. Cette vérification nécessite curl et Python 3 (bibliothèque standard, sans paquet supplémentaire).
+
+Si une version stable plus récente existe, le Manager affiche les deux versions et propose la mise à jour. Après confirmation explicite, l’ordre est :
 
 ```bash
 container system stop
@@ -68,7 +70,7 @@ container system version
 
 Le redémarrage du service après mise à jour suit la procédure officielle Apple. Si l'arrêt échoue, le script de mise à jour n'est pas lancé. Si le script échoue, le service n'est pas redémarré automatiquement : l'erreur est affichée et journalisée afin de laisser l'utilisateur décider de la suite.
 
-Aucune mise à jour n'est lancée automatiquement. L'utilisateur est averti que l'arrêt peut interrompre les conteneurs en cours. Les sorties et codes de retour sont affichés et consignés.
+Aucune mise à jour n'est lancée automatiquement. L'utilisateur est averti que l'arrêt peut interrompre les conteneurs en cours. Les sorties et codes de retour des commandes de maintenance sont affichés et consignés. Après redémarrage, la version CLI doit correspondre à la version stable annoncée ; une version inchangée ou différente est signalée comme un résultat non vérifié. Le script local reste responsable de l’installation ; aucun installateur distant n’est exécuté directement par le Manager. Le redémarrage automatique des conteneurs applicatifs n’est pas garanti.
 
 Référence : [Apple Container — Upgrade](https://github.com/apple/container#upgrade-or-downgrade).
 
