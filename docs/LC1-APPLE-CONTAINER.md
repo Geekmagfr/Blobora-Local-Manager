@@ -79,3 +79,7 @@ Référence : [Apple Container — Upgrade](https://github.com/apple/container#u
 La suite couvre les plateformes, architectures et versions, l'absence de CLI, l'indisponibilité du service, les succès/échecs du test fonctionnel, l'absence du script, l'annulation, l'échec de l'arrêt, l'échec de mise à jour et l'ordre exact des commandes.
 
 Aucun test CI ne démarre Apple Container, ne télécharge d'image ou ne met à jour le système hôte.
+
+## Import du diagnostic de stockage Portal
+
+Dans Outils locaux, choix 8, sélectionner un fichier JSON créé par le fournisseur Portal (action storage, version de contrat 1, PR Portal #131). Le Manager valide et affiche les champs connus ; aucun script de projet n'est exécuté et aucune commande de réparation n'est lancée. Les valeurs inconnues et la sonde non exécutée restent explicites. Le rapport est une observation importée, pas une preuve de compatibilité ou de disponibilité actuelle. La collecte automatique via un fournisseur de confiance et la sonde active restent à réaliser.
