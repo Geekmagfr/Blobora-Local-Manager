@@ -149,3 +149,24 @@ Aucun test simulé ne doit être présenté comme une validation réelle du mote
 4. **CONTAINER-03D — Validation croisée** : tests communs Docker/Apple, tests de non-régression, documentation utilisateur et CI.
 
 Chaque sous-étape donne lieu à une PR dédiée ou à une unité cohérente. Aucune fusion n'est automatique.
+
+## Critères complémentaires issus du retour d'expérience Apple Container (09/12/2026)
+
+Source : [rapport de dépannage Portal, version de référence](https://github.com/Geekmagfr/Blobora-Portal/blob/41027c41f5c9984d365b259e33da7431c7914e56/docs/development/troubleshooting/apple-container-exfat-virtiofs.md) ([PR Portal #127](https://github.com/Geekmagfr/Blobora-Portal/pull/127)). Les essais matériels manuels ont validé le stockage natif des écritures et la récupération après changement d'IP ; les automatismes ci-dessous restent à développer/valider dans CONTAINER-03, en coordination avec CONTAINER-02.
+
+| Scénario | Critère d'acceptation proposé |
+| --- | --- |
+| Préflight sans mutation | Identifier le provider et sa version, le système de fichiers du projet, capacité, points de montage (lien/répertoire), volumes et réseau. Ne pas réduire le diagnostic à un test de permissions. |
+| Sonde active, sur demande | Tester avec l'UID applicatif dans un espace dédié et non destructif : écriture, réouverture immédiate, contenu, rename, verrou et persistance. Distinguer une sonde non exécutée d'une sonde réussie. |
+| exFAT/VirtioFS affecté | Exposer le diagnostic et la remédiation supportée par le fournisseur Portal : var/vendor natifs, code en lecture seule pour le développement protégé. Ne pas modifier le code source ni proposer chmod 777 ou un délai de contournement. |
+| Installation déjà existante | Avant changement de montages, inventorier et sauvegarder les données, confirmer la migration, vérifier intégrité, droits et restauration. Jamais de volume vide substitué silencieusement. |
+| Dépendances | Installation Composer depuis le lock, point de montage réel, signalement du lien symbolique bloquant ; ne pas supprimer un vendor existant sans décision. |
+| Redémarrage de la DB | Le provider redécouvre l'adresse correcte dans le bon réseau, met à jour les dépendants si nécessaire, préserve les volumes et vérifie PDO/HTTP. Manager affiche l'état réel et le diagnostic, pas seulement running. |
+| Profil de mise à jour | Installation isolée inscriptible, distincte du développement protégé ; tester backup, restauration, remplacement de code et secours. |
+| Régression | Tests unitaires simulés en CI pour les états et réponses JSON ; campagne matérielle Apple, puis Docker/Compose. Aucun moteur déclaré compatible sur simple simulation. |
+
+Le Manager orchestre le CLI versionné du fournisseur Portal via une interface explicite et des réponses structurées, sans réimplémenter sa logique réseau ou de montage ; ne jamais exécuter des commandes arbitraires lues dans un manifeste. Les actions de récupération susceptibles d'écraser des données exigent une décision explicite ; les vérifications passives ne doivent pas modifier l'instance. Afficher a minima : non vérifié, disponible, dégradé, indisponible, avec cause et action proposée, selon le contrat d'interface à définir.
+
+### Traçabilité des diagnostics
+
+Convention issue du travail avec l'opérateur : effacer l'écran au début d'un test interactif, afficher `Test N°NNN` suivi d'une ligne vide, puis afficher et enregistrer stdout/stderr. Un fichier **par exécution** : `test-NNN-AAAA-MM-JJ_HH-MM-SS.log` (numéro à trois chiffres, date/heure locale). Dossier logs configurable du Manager ; ne pas coder en dur un chemin personnel. Enregistrer les codes retour réels même si la sortie passe par tee, distinguer les étapes, limiter et masquer les secrets, prévoir l'accès à la sortie complète et la rétention locale. Les exports destinés à un dépôt public sont expurgés ; les journaux bruts restent hors Git. Ces conventions s'appliquent aux diagnostics interactifs et aux futurs rapports de validation.
