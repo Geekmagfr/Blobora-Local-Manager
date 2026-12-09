@@ -54,6 +54,7 @@ tools_menu() {
         ui_menu_item "5" tools "Dépendances spécifiques aux projets (incluses dans le diagnostic)"
         ui_menu_item "6" tools "Diagnostiquer Apple Container (macOS)"
         ui_menu_item "7" update "Mettre à jour Apple Container (macOS)"
+        ui_menu_item "8" tools "Lire un rapport de stockage Portal (JSON)"
         ui_menu_item "0" quit "Retour au menu principal"
         ui_prompt
         read -r choice
@@ -62,6 +63,7 @@ tools_menu() {
             1|5) environment_diagnostics; pause_menu ;;
             6) apple_container_diagnostics; pause_menu ;;
             7) apple_container_update; pause_menu ;;
+            8) apple_container_storage_report; pause_menu ;;
             2|3|4)
                 print_info "Cette catégorie sera enrichie dans une étape ultérieure."
                 pause_menu
