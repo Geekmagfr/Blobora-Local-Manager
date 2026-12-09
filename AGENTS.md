@@ -24,3 +24,7 @@
 
 Suivre [docs/CI-STRATEGY.md](docs/CI-STRATEGY.md) et conserver [docs/CI-VALIDATION.md](docs/CI-VALIDATION.md) comme description des contrôles effectivement configurés. Les tests Bash, Python, parseurs et schémas sont exécutables en CI lorsqu'ils sont pertinents. Les essais sur macOS réel, disque externe, Docker ou Apple Container réel restent des validations distinctes. Une documentation seule ne doit pas déclencher inutilement toute la matrice de tests ; les exemples, schémas et contrats doivent néanmoins être vérifiés.
 
+
+## Pilote prioritaire T12.1
+
+Pour la prise en main Codex Local, suivre [la mission pilote](docs/CODEX-LOCAL-PILOT.md). Respecter son périmètre, les confirmations pour les actions sensibles et les critères de preuve ; aucune dépendance Codex ni accès global au poste n'est requis.
