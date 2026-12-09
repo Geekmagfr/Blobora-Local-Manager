@@ -214,6 +214,7 @@ def main():
             from github_actions_evidence import collect_for_repository
             sha, evidence = collect_for_repository(args.repo_root, catalog)
             print("  Commit analysé : " + sha)
+            print("  États fournisseur : checkout réellement testé non attesté.")
         except Exception as error:
             # La collecte est facultative : une panne réseau/auth ne rend pas
             # le catalogue invalide et ne peut jamais être assimilée à un succès.

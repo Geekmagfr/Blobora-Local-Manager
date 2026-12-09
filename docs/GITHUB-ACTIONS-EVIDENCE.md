@@ -64,3 +64,21 @@ Aucun jeton n'est créé, demandé ou stocké par Local Manager. Sans accès, le
 ## Tests
 
 Les tests du collecteur utilisent des réponses HTTP simulées ; ils ne nécessitent ni réseau, ni jeton, ni dépôt privé. Ils couvrent le SHA exact, le workflow/job, les états réussi/échoué/ignoré/en cours/inconnu, l'absence de preuve, les erreurs API, la pagination des runs et des jobs ainsi que l'arrêt sûr sur dépassement de la limite de pages.
+
+## Pilote CI-04.5 : rapport JSON compact v1
+
+Le [contrat transversal versionné](https://github.com/Geekmagfr/Blobora-Project-Template/blob/f0f43f103e8cd6dcbf5c428f60632982628d35fa/docs/CI-EVIDENCE-CONTRACT.md) distingue le SHA demandé, le SHA rapporté par GitHub et le SHA effectivement testé. Le diagnostic historique conserve ses états fournisseur et ne constitue pas une attestation du checkout.
+
+Depuis Local Manager, avec un dépôt cible et son catalogue valides :
+
+```bash
+python3 tools/github_actions_evidence.py --repo-root "$TARGET" --catalog-json "$TARGET/.blobora-validation.json" --json
+```
+
+Le mode opt-in produit uniquement un objet JSON sur stdout, avec un résultat par contrôle du catalogue, y compris les validations manuelles. Il ne filtre pas selon la plateforme du poste : il décrit le catalogue du dépôt, pas les prérequis matériels locaux. Une entrée locale invalide produit un message générique sur stderr et le code 2 ; une collecte valide produit le code 0, même si des preuves sont absentes. Le code de sortie n'est pas un verdict de fusion.
+
+Le collecteur utilise la [route officielle des jobs d'une tentative](https://docs.github.com/en/rest/actions/workflow-jobs?apiVersion=2022-11-28#list-jobs-for-a-workflow-run-attempt), avec identifiants numériques, et conserve les métadonnées autorisées par le schéma. Les réponses et la pagination sont bornées ; toutes les redirections HTTP sont refusées avant suivi. Les URL arbitraires, noms de branches, logs, conclusions brutes et messages d'erreur distants ne figurent pas dans le JSON.
+
+En l'absence d'une attestation fiable du checkout, même un job GitHub terminé avec success reste `unknown / sha_unverified` avec `tested_sha: null`. Les autres conclusions terminales non attestées ne sont pas attribuées au SHA demandé. Les états pending, manual_required, not_collected et les ambiguïtés restent distincts. Aucune attestation n'est fabriquée à partir des logs ou d'un champ non prévu. La durée est calculée à partir des timestamps du job, sans estimation du coût.
+
+Les tests du pilote sont inclus dans la suite existante et ne nécessitent aucune dépendance nouvelle. La vérification en conditions réelles et l'attestation du checkout restent des étapes distinctes.

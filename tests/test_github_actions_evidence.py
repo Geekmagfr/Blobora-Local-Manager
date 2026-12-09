@@ -222,5 +222,102 @@ class EvidenceCollectorTests(unittest.TestCase):
         self.assertIn("tronquée", result["unit-tests"]["detail"])
 
 
+class CompactEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.sha = "a" * 40
+        self.catalog = {"checks": [
+            {"id": "test", "execution": {"mode": "github_actions",
+             "workflow_file": ".github/workflows/ci.yml", "job_name": "Test"}},
+            {"id": "hardware", "execution": {"mode": "manual"}},
+        ]}
+        self.run = {"id": 123, "run_attempt": 2, "head_sha": self.sha,
+                    "path": ".github/workflows/ci.yml@refs/heads/main",
+                    "event": "pull_request", "status": "completed",
+                    "created_at": "2026-12-09T10:00:00Z",
+                    "html_url": "https://evil.invalid/secret"}
+        self.job = {"id": 456, "name": "Test", "status": "completed",
+                    "conclusion": "success", "run_id": 123, "run_attempt": 2,
+                    "head_sha": self.sha, "started_at": "2026-12-09T10:01:00Z",
+                    "completed_at": "2026-12-09T10:02:20Z",
+                    "logs": "SECRET", "tested_sha": self.sha}
+
+    def report(self, runs=None, jobs=None):
+        def fake(path):
+            if "/attempts/2/jobs?" in path:
+                return {"jobs": [self.job] if jobs is None else jobs}
+            if "/actions/runs?head_sha=" in path:
+                return {"workflow_runs": [self.run] if runs is None else runs}
+            raise AssertionError(path)
+        return MODULE.collect_compact_evidence(
+            "example/project", self.sha, self.catalog, get_json=fake)
+
+    def test_completed_never_attests_checkout(self):
+        import json
+        for conclusion in ("success", "failure", "cancelled", "skipped", "neutral"):
+            self.job["conclusion"] = conclusion
+            report = self.report()
+            check = report["checks"][0]
+            self.assertEqual(("unknown", "sha_unverified"), (check["status"], check["reason"]))
+            self.assertEqual(80, check["evidence"]["duration_seconds"])
+            self.assertIsNone(check["evidence"]["tested_sha"])
+            self.assertEqual(2, check["evidence"]["run_attempt"])
+            self.assertNotIn("SECRET", json.dumps(report))
+            self.assertNotIn("evil.invalid", json.dumps(report))
+            self.assertEqual("manual_required", report["checks"][1]["status"])
+
+    def test_pending(self):
+        self.run["status"] = "queued"
+        self.assertEqual("pending", self.report()["checks"][0]["status"])
+
+    def test_absence(self):
+        self.assertEqual("no_run", self.report(runs=[])["checks"][0]["reason"])
+        self.assertEqual("no_job", self.report(jobs=[])["checks"][0]["reason"])
+        self.assertEqual("no_run", self.report(runs=[dict(self.run, head_sha="b"*40)])["checks"][0]["reason"])
+
+    def test_duplicate_jobs_and_runs(self):
+        self.assertEqual("ambiguous", self.report(jobs=[self.job, self.job])["checks"][0]["reason"])
+        self.assertEqual("ambiguous", self.report(runs=[self.run, dict(self.run, id=124)])["checks"][0]["reason"])
+
+    def test_rerun_and_mismatches(self):
+        older = dict(self.run, run_attempt=1)
+        self.assertEqual(2, self.report(runs=[older, self.run])["checks"][0]["evidence"]["run_attempt"])
+        for field, value in (("run_attempt", 1), ("run_id", 9), ("head_sha", "b"*40), ("id", True)):
+            self.assertEqual("invalid_response", self.report(jobs=[dict(self.job, **{field:value})])["checks"][0]["reason"])
+
+    def test_invalid_inputs(self):
+        for repo, sha in (("../project", self.sha), ("example/project", "bad")):
+            with self.assertRaises(MODULE.EvidenceError):
+                MODULE.collect_compact_evidence(repo, sha, self.catalog)
+        self.catalog["checks"].append(self.catalog["checks"][0])
+        with self.assertRaises(MODULE.EvidenceError):
+            MODULE.collect_compact_evidence("example/project", self.sha, self.catalog)
+
+    def test_truncated_data_and_api_error(self):
+        for get_json in (lambda path: {"workflow_runs": [], "total_count": 1},
+                         lambda path: {"workflow_runs": [self.run]*100}):
+            report = MODULE.collect_compact_evidence(
+                "example/project", self.sha, self.catalog, get_json=get_json)
+            self.assertEqual("api_unavailable", report["checks"][0]["reason"])
+        def fail(path):
+            raise MODULE.EvidenceError("SECRET")
+        report = MODULE.collect_compact_evidence("example/project", self.sha, self.catalog, get_json=fail)
+        self.assertEqual("api_unavailable", report["checks"][0]["reason"])
+        self.assertNotIn("SECRET", str(report))
+
+    def test_manual_no_network(self):
+        self.catalog["checks"].pop(0)
+        def fail(path):
+            raise AssertionError(path)
+        self.assertEqual("manual_required", MODULE.collect_compact_evidence(
+            "example/project", self.sha, self.catalog, get_json=fail)["checks"][0]["status"])
+
+    def test_redirect_rejected_before_following(self):
+        request = MODULE.urllib.request.Request("https://api.github.com/repos/example/project",
+                                               headers={"Authorization": "Bearer SECRET"})
+        with self.assertRaises(MODULE.EvidenceError) as raised:
+            MODULE.NoRedirect().redirect_request(request, None, 302, "", {}, "https://evil.invalid")
+        self.assertNotIn("SECRET", str(raised.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
