@@ -171,3 +171,5 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_validation_catalog.py' -v
       - name: Run GitHub Actions evidence tests
         run: python -m unittest discover -s tests -p 'test_github_actions_evidence.py' -v
+      - name: Run storage report tests
+        run: python -m unittest discover -s tests -p 'test_storage_report.py' -v
