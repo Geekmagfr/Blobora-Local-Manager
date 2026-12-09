@@ -57,6 +57,8 @@ Les couleurs peuvent être désactivées en lançant le programme avec \`NO_COLO
 3. **Mettre à jour les dépôts** : récupération distante et avance rapide uniquement.
 4. **Diagnostic de l'environnement** : Git, Bash, droits du workspace et des dépôts, état Git local, lecture des manifestes \`.blobora-environment.json\` et des catalogues de validations \`.blobora-validation.json\` facultatifs des dépôts configurés.
 
+Dans **Outils et environnement local → Vérifier et mettre à jour Apple Container (macOS)** (choix 7), le Manager compare la version installée à la dernière version stable officielle et propose la maintenance uniquement si elle est plus récente. Cette vérification nécessite curl et Python 3.
+
 Le diagnostic des manifestes utilise Python 3.11+ et sa bibliothèque standard. Python reste facultatif pour le fonctionnement général du gestionnaire.
 
 ## Sécurité Git et manifestes

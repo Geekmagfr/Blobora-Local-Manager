@@ -53,7 +53,7 @@ tools_menu() {
         ui_menu_item "4" tools "Outils de traitement local (à compléter)"
         ui_menu_item "5" tools "Dépendances spécifiques aux projets (incluses dans le diagnostic)"
         ui_menu_item "6" tools "Diagnostiquer Apple Container (macOS)"
-        ui_menu_item "7" update "Mettre à jour Apple Container (macOS)"
+        ui_menu_item "7" update "Vérifier et mettre à jour Apple Container (macOS)"
         ui_menu_item "8" tools "Lire un rapport de stockage Portal (JSON)"
         ui_menu_item "9" tools "Collecter un diagnostic de stockage Portal"
         ui_menu_item "0" quit "Retour au menu principal"
