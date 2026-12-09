@@ -30,10 +30,16 @@ class StorageReportTest(unittest.TestCase):
         report.update(filesystem=None, host_free_bytes=None, exfat_virtiofs_risk=None, recommendation="manual_review")
         self.assertIn("Système de fichiers : non vérifié", MODULE.render(MODULE.parse_report(json.dumps(report))))
 
+    def test_active_probe_states(self):
+        for state, label in [("passed", "réussie selon le rapport"), ("failed", "échec signalé"), ("unavailable", "indisponible")]:
+            report = self.report()
+            report["write_probe"] = state
+            self.assertIn(label, MODULE.render(MODULE.parse_report(json.dumps(report))))
+
     def test_invalid_reports(self):
         for key, value in [("schema_version", 2), ("instance", "\\x1b[31m"), ("filesystem", "bad\nname"),
                            ("host_free_bytes", -1), ("mount_points", []), ("volumes", {}),
-                           ("write_probe", "passed"), ("recommendation", "run command")]:
+                           ("write_probe", "arbitrary"), ("recommendation", "run command")]:
             with self.subTest(key=key):
                 report = self.report()
                 report[key] = value
