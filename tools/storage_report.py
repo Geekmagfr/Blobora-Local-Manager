@@ -41,7 +41,7 @@ def parse_report(raw):
     for key in ("host_var_contains_data", "exfat_virtiofs_risk"):
         if key not in data or (data[key] is not None and type(data[key]) is not bool):
             raise ValueError("indicateur invalide")
-    if data.get("write_probe") != "not_run" or data.get("recommendation") not in ("manual_review", "native_storage_candidate"):
+    if data.get("write_probe") not in ("not_run", "passed", "failed", "unavailable") or data.get("recommendation") not in ("manual_review", "native_storage_candidate"):
         raise ValueError("état de diagnostic non pris en charge")
     return data
 
@@ -58,7 +58,8 @@ def render(data):
     ]
     lines.extend(f"Montage {p['name']} : {labels[p['state']]}" for p in data["mount_points"])
     lines.extend(f"Volume {name} : {labels[state]}" for name, state in sorted(data["volumes"].items()))
-    lines.append("Sonde d'écriture : non exécutée")
+    probes = {"not_run": "non exécutée", "passed": "réussie selon le rapport", "failed": "échec signalé", "unavailable": "indisponible"}
+    lines.append("Sonde d'écriture : " + probes[data["write_probe"]])
     lines.append("Recommandation : " + ("candidat au profil natif, à vérifier" if data["recommendation"] == "native_storage_candidate" else "examen manuel"))
     lines.append("Rapport importé : ni compatibilité ni disponibilité vérifiées par le Manager.")
     return "\n".join(lines)
