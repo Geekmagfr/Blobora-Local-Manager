@@ -222,3 +222,18 @@ apple_container_update() {
     fi
     return 0
 }
+
+# Import explicite : aucune exécution du fournisseur d'un dépôt utilisateur.
+apple_container_storage_report() {
+    local report
+    print_section "DIAGNOSTIC DU STOCKAGE PORTAL"
+    if ! command -v python3 >/dev/null 2>&1; then
+        print_warn "Python 3 requis pour lire le rapport JSON."
+        return 1
+    fi
+    printf '  Chemin du rapport JSON (vide pour annuler) : '
+    report=""
+    read -r report || return 1
+    [ -n "$report" ] || return 0
+    python3 "$PROJECT_ROOT/tools/storage_report.py" -- "$report"
+}
