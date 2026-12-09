@@ -12,9 +12,9 @@ from pathlib import Path
 
 from storage_report import MAX_BYTES, parse_report, render
 
-# Reviewed Portal PR #133, blob 67e4502cedbb5a9a5222d192119c678a2b9e7a16.
+# Reviewed Portal PR #134, blob 887e1a8f92f52b853ab9247bd8158830796ffc7a.
 # A changed provider is refused until the Manager pin is reviewed and updated.
-PROVIDER_SHA256 = "c2eca6dce344e0387d813474e8ab415ed3a45b62c544167c50a204b53f20c648"
+PROVIDER_SHA256 = "1a85b7ca3a809f45fdc521733377dd0f7f2a8cf9b2d3f5295db973b6dd3a68cf"
 MAX_PROVIDER_BYTES = 131072
 ACTIONS = ("storage", "storage-probe", "native-volume-probe")
 
