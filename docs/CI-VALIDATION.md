@@ -46,3 +46,5 @@ Le fonctionnement et les états de la collecte réelle sont décrits dans [docs/
 ## Limites et validations manuelles
 
 La CI ne prouve pas le comportement sur chaque Mac, disque externe, configuration Bash, moteur de conteneurs ou installation réelle. Les tests Apple Container, Docker, les interfaces graphiques et les opérations sur les données du poste restent des validations locales distinctes. Un test simulé n'est pas présenté comme un test matériel réel.
+
+Le parseur du rapport de stockage Portal (test_storage_report.py) est contrôlé dans la matrice Python Linux/macOS : schéma versionné, valeurs inconnues, rejet des rapports invalides. Ces tests ne lancent aucun moteur de conteneurs.
