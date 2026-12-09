@@ -227,6 +227,30 @@ if apple_container_update < "$INPUT_FILE" >/dev/null 2>&1; then pass "Mise à jo
 EXPECTED_ORDER="$(printf 'system stop\nupdate-script\nsystem start\nsystem status\nsystem version')"
 assert_eq "Ordre strict des opérations de mise à jour" "$EXPECTED_ORDER" "$(cat "$CALL_LOG")"
 
+# 14. Collecte : seul le collecteur du Manager est invoqué.
+WORKSPACE_DIR="$TEST_ROOT/workspace avec espaces"
+LOG_DIR="$TEST_ROOT/logs"
+cat > "$FAKE_BIN/python3" <<'STUB'
+#!/bin/sh
+printf '<%s>\n' "$@" >> "$CALL_LOG"
+STUB
+chmod +x "$FAKE_BIN/python3"
+reset_state
+printf '\n1\n' > "$INPUT_FILE"
+apple_container_collect_storage < "$INPUT_FILE" >/dev/null
+assert_contains "Collecteur Manager" "<$PROJECT_ROOT/tools/collect_storage.py>" "$CALL_LOG"
+assert_contains "Chemin transmis en un argument" "<$WORKSPACE_DIR/Blobora-Portal>" "$CALL_LOG"
+assert_contains "Instance par défaut" "<portail-test>" "$CALL_LOG"
+reset_state
+printf 'demo\n3\nn\n' > "$INPUT_FILE"
+apple_container_collect_storage < "$INPUT_FILE" >/dev/null
+assert_eq "Sonde native annulée sans effet" "" "$(cat "$CALL_LOG")"
+reset_state
+printf 'demo\n3\no\n' > "$INPUT_FILE"
+apple_container_collect_storage < "$INPUT_FILE" >/dev/null
+assert_contains "Sonde native sélectionnée" "<native-volume-probe>" "$CALL_LOG"
+assert_contains "Confirmation transmise" "<--confirm-active>" "$CALL_LOG"
+
 printf '\nRésultat : %s réussis, %s échecs\n' "$PASS_COUNT" "$FAIL_COUNT"
 if [ "$FAIL_COUNT" -gt 0 ]; then exit 1; fi
 printf 'Tous les tests Apple Container sont passés.\n'

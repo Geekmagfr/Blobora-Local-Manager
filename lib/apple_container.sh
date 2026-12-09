@@ -237,3 +237,36 @@ apple_container_storage_report() {
     [ -n "$report" ] || return 0
     python3 "$PROJECT_ROOT/tools/storage_report.py" -- "$report"
 }
+
+# Collecte via un instantané du fournisseur approuvé, jamais un script de manifeste.
+apple_container_collect_storage() {
+    local instance choice action answer
+    print_section "COLLECTE DU STOCKAGE PORTAL"
+    if ! command -v python3 >/dev/null 2>&1; then
+        print_warn "Python 3 requis."
+        return 1
+    fi
+    printf '  Instance [portail-test] : '
+    read -r instance || return 1
+    instance="${instance:-portail-test}"
+    printf '  1. Diagnostic passif\n  2. Sonde du dossier partagé\n  3. Sonde du volume natif\n  0. Annuler\n  Choix : '
+    read -r choice || return 1
+    case "$choice" in
+        1) action=storage ;;
+        2) action=storage-probe ;;
+        3) action=native-volume-probe ;;
+        *) return 0 ;;
+    esac
+    if [ "$choice" = "1" ]; then
+        python3 "$PROJECT_ROOT/tools/collect_storage.py" "$action" --root "$WORKSPACE_DIR/Blobora-Portal" --instance "$instance" --logs "$LOG_DIR"
+    else
+        print_warn "Sonde temporaire : lance une image locale de l'instance et crée des ressources jetables. Aucun volume métier n'est utilisé."
+        printf '  Confirmer la sonde active ? [o/N] '
+        read -r answer || return 1
+        case "$answer" in
+            o|O|oui|OUI) ;;
+            *) return 0 ;;
+        esac
+        python3 "$PROJECT_ROOT/tools/collect_storage.py" "$action" --root "$WORKSPACE_DIR/Blobora-Portal" --instance "$instance" --logs "$LOG_DIR" --confirm-active
+    fi
+}
