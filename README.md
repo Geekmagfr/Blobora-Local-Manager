@@ -142,3 +142,9 @@ Le gestionnaire local est le premier consommateur d'un contrat Git conçu pour p
 - [Feuille de route Git Core](docs/GIT-CORE-ROADMAP.md)
 
 La première extraction G1 conserve les menus et le comportement utilisateur. L'API interne Bash est une étape d'adaptation ; l'échange JSON de bout en bout et la validation des schémas restent à réaliser avant toute intégration Web.
+
+## Boîte à idées
+
+Propositions à conserver et à étudier avant toute planification. Leur présence ici ne vaut pas validation d'un jalon.
+
+- [Gestionnaire de sauvegardes de jeux et passeport numérique (macOS)](docs/boite-a-idees/gestionnaire-sauvegardes-jeux.md) — inventaire par Title ID, conservation des archives et étude des solutions open source existantes.
